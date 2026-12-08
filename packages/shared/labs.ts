@@ -1,3 +1,9 @@
+import type { Lab } from './lab.ts';
+import { lldLabs } from './lld.ts';
+
+export type { Lab } from './lab.ts';
+export { lldLabs, lldModules } from './lld.ts';
+
 export const urlShortener = {
   slug: 'url-shortener',
   title: 'Design a URL shortener',
@@ -21,20 +27,21 @@ export const urlShortener = {
     'I defined the service and repository contracts.',
     'I described how collisions and expired links are handled.',
   ],
+  entryFile: 'link-service.ts',
   starter: {
     'short-link.ts': 'export interface ShortLink {\n  code: string;\n  destination: string;\n  expiresAt: Date;\n}\n',
     'link-repository.ts': "import type { ShortLink } from './short-link';\n\nexport interface LinkRepository {\n  // Define the operations your service needs.\n}\n",
     'link-service.ts': "import type { LinkRepository } from './link-repository';\n\nexport class LinkService {\n  constructor(private readonly links: LinkRepository) {}\n\n  // Define how to create and resolve a link.\n}\n",
   },
-};
-export const labs = [urlShortener];
+} satisfies Lab;
+
+export const systemLabs = [urlShortener];
+export const labs: readonly Lab[] = [...systemLabs, ...lldLabs];
 
 // Exercises on the roadmap. They appear in the catalog as coming soon and have no workspace yet.
 export const plannedLabs = [
   { title: 'Design a rate limiter', track: 'System design', difficulty: 'Medium', topics: ['Token bucket', 'Distributed counters'] },
   { title: 'Design a news feed', track: 'System design', difficulty: 'Medium', topics: ['Fan-out', 'Ranking', 'Pagination'] },
   { title: 'Design a chat service', track: 'System design', difficulty: 'Hard', topics: ['WebSockets', 'Presence', 'Message ordering'] },
-  { title: 'Design a parking lot', track: 'Low-level design', difficulty: 'Easy', topics: ['Object modelling', 'Strategy pattern'] },
   { title: 'Design an LRU cache', track: 'Low-level design', difficulty: 'Medium', topics: ['Data structures', 'Generics'] },
 ] as const;
-export type Lab = (typeof labs)[number];

@@ -148,6 +148,9 @@ button:disabled { cursor: default; opacity: .5; }
   .brief-body { max-height: min(150px, 22dvh); }
   .brief-heading, .toolbar { height: 44px; }
   .toolbar { padding-inline: 6px; }
+  .workspace-lld .toolbar { height: auto; min-height: 44px; flex-wrap: wrap; row-gap: 4px; padding: 0 6px 4px; }
+  .workspace-lld .tab-group { flex: none; }
+  .workspace-lld .tab { min-height: 40px; }
   .tab-group { gap: 2px; }
   .tab { padding-inline: 6px; }
   .tab span { display: none; }
@@ -376,4 +379,19 @@ button:disabled { cursor: default; opacity: .5; }
   .page-header { flex-direction: column; }
   .dashboard-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .lab-table th:nth-child(2), .lab-table td:nth-child(2) { display: none; }
+}
+
+/* Low-level design catalog */
+.lld-catalog { max-width: 1120px; padding-top: 40px; }
+.lld-catalog .page-header p { max-width: 64ch; }
+.lld-module-nav { margin-top: 24px; padding: 16px; background: var(--raised); border: 1px solid var(--border); border-radius: var(--ds-radius-small, 4px); }
+.lld-module-nav ul { display: flex; flex-wrap: wrap; gap: 8px 20px; list-style: none; margin: 0; padding: 0; }
+.lld-module-nav a { color: var(--blue); text-underline-offset: 3px; }
+.lld-module { margin-top: 32px; scroll-margin-top: 116px; }
+.lld-module > h2 { margin-bottom: 12px; }
+.lld-lesson-actions { display: flex; align-items: center; flex: none; gap: 8px; }
+@media (max-width: 680px) {
+  .lld-catalog { padding: 24px 16px 48px; }
+  .lld-module { scroll-margin-top: 144px; }
+  .lld-lesson-actions { align-self: flex-start; }
 }

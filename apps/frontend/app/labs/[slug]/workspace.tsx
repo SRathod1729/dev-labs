@@ -26,6 +26,9 @@ async function responseData<T>(response: Response): Promise<T> {
 }
 
 export default function Workspace({ lab, signedIn }: { lab: Lab; signedIn: boolean }) {
+  const isLld = lab.track === 'Low-level design';
+  const catalogHref = isLld ? '/labs/lld' : '/labs';
+  const catalogTitle = isLld ? 'LLD labs' : 'Lab catalog';
   const endpoint = `/api/labs/${lab.slug}/draft`;
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saved, setSaved] = useState<Draft | null>(null);
@@ -38,7 +41,7 @@ export default function Workspace({ lab, signedIn }: { lab: Lab; signedIn: boole
   const paletteToggle = useRef<HTMLButtonElement>(null);
   const [announcement, setAnnouncement] = useState('');
   const [brief, setBrief] = useState(true);
-  const [file, setFile] = useState('link-service.ts');
+  const [file, setFile] = useState(() => lab.entryFile ?? Object.keys(lab.starter)[0]);
   const [diagramApi, setDiagramApi] = useState<ExcalidrawImperativeAPI | null>(null);
   const revision = useRef(0);
   const scope = useRef('');
@@ -129,12 +132,12 @@ export default function Workspace({ lab, signedIn }: { lab: Lab; signedIn: boole
 
   const hasElements = draft?.scene.elements?.some(element => !element.isDeleted);
   const checked = draft?.review.filter(Boolean).length ?? 0;
-  return <div className="workspace">
+  return <div className={isLld ? 'workspace workspace-lld' : 'workspace'}>
     <header className="workspace-bar">
       <BrandLink />
       <span className="bar-divider" aria-hidden />
       <nav className="workspace-breadcrumb" aria-label="Lab breadcrumb">
-        <Link href="/labs" aria-label="Lab catalog" title="Lab catalog"><BookOpen size={16} aria-hidden /><span>Lab catalog</span></Link>
+        <Link href={catalogHref} aria-label={catalogTitle} title={catalogTitle}><BookOpen size={16} aria-hidden /><span>{catalogTitle}</span></Link>
         <ChevronRight size={14} aria-hidden />
         <h1>{lab.title}</h1>
       </nav>
@@ -151,7 +154,7 @@ export default function Workspace({ lab, signedIn }: { lab: Lab; signedIn: boole
         <div className="brief-body">
           <p className="brief-intro">{lab.intro}</p>
           <section><h3>Requirements</h3><ul>{lab.requirements.map(item => <li key={item}>{item}</li>)}</ul></section>
-          <section><h3>Scale assumptions</h3><ul>{lab.scale.map(item => <li key={item}>{item}</li>)}</ul></section>
+          {lab.scale.length > 0 && <section><h3>Scale assumptions</h3><ul>{lab.scale.map(item => <li key={item}>{item}</li>)}</ul></section>}
           <section className="guidance"><h3>Questions to consider</h3><ul>{lab.questions.map(item => <li key={item}>{item}</li>)}</ul></section>
           <section className="review">
             <div><h3>Self-review</h3><span>{checked}/{lab.review.length}</span></div>
@@ -168,8 +171,8 @@ export default function Workspace({ lab, signedIn }: { lab: Lab; signedIn: boole
         <div className="toolbar">
           <div className="tab-group" aria-label="Design view">
             {!brief && <button className="icon reveal" aria-label="Show exercise brief" aria-controls="exercise-brief" onClick={() => setBrief(true)}><BookOpen size={17} /></button>}
-            <button className="tab" aria-pressed={tab === 'hld'} onClick={() => changeTab('hld')}><PencilRuler size={16} /> HLD <span>Canvas</span></button>
-            <button className="tab" aria-pressed={tab === 'lld'} onClick={() => changeTab('lld')}><Code2 size={16} /> LLD <span>Editor</span></button>
+            <button className="tab" aria-pressed={tab === 'hld'} onClick={() => changeTab('hld')}><PencilRuler size={16} /> {isLld ? 'UML' : 'HLD'} <span>Canvas</span></button>
+            <button className="tab" aria-pressed={tab === 'lld'} onClick={() => changeTab('lld')}><Code2 size={16} /> {isLld ? 'TypeScript' : 'LLD'} <span>Editor</span></button>
           </div>
           {tab === 'hld' ? <div className="hld-actions"><button className="export-button component-toggle" ref={paletteToggle}
             disabled={!diagramApi} aria-expanded={paletteOpen} aria-controls="hld-components" onClick={() => setPaletteOpen(open => !open)}>
@@ -189,7 +192,7 @@ export default function Workspace({ lab, signedIn }: { lab: Lab; signedIn: boole
         {draft && <div className="hld-layout" hidden={tab !== 'hld'}>
           <div className="drawing-area">
             <Diagram scene={draft.scene} onChange={setScene} onReady={setDiagramApi} />
-            {!hasElements && <p className="canvas-instruction">Pick a component or draw your own. Connect elements with arrows.</p>}
+            {!hasElements && <p className="canvas-instruction">{isLld ? 'Sketch your classes first, then draw the calls in the scenario.' : 'Pick a component or draw your own. Connect elements with arrows.'}</p>}
           </div>
           {paletteOpen && <ComponentPalette onClose={closePalette} onInsert={component => void addComponent(component)} />}
           <span className="sr-only" role="status">{announcement}</span>
@@ -203,7 +206,7 @@ export default function Workspace({ lab, signedIn }: { lab: Lab; signedIn: boole
         </div>}
       </section>
     </main>
-    <footer className="workspace-footer"><Link href="/labs"><ArrowLeft size={14} /> All labs</Link>
+    <footer className="workspace-footer"><Link href={catalogHref}><ArrowLeft size={14} /> {isLld ? catalogTitle : 'All labs'}</Link>
       {signedIn ? <Link href="/my-labs">Saved to your account · My labs</Link> :
         <span>Guest draft · This browser only. <Link href={`/sign-in?redirect_url=${encodeURIComponent('/labs/' + lab.slug)}`}>Sign in</Link></span>}</footer>
   </div>;

@@ -1,5 +1,5 @@
 import { auth, currentUser } from '@clerk/nextjs/server';
-import { labs, plannedLabs } from '@dev-labs/shared/labs';
+import { labs, lldLabs, plannedLabs, systemLabs } from '@dev-labs/shared/labs';
 import { ArrowRight, BookOpen } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { clerkConfigured } from '../../auth-config';
@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 const difficulty: Record<string, LozengeAppearance> = { Easy: 'success', Medium: 'moved', Hard: 'removed' };
 
 const rows = [
-  ...labs.map(lab => ({ title: lab.title, track: lab.track, difficulty: lab.difficulty, href: `/labs/${lab.slug}` })),
+  ...systemLabs.map(lab => ({ title: lab.title, track: lab.track, difficulty: lab.difficulty, href: `/labs/${lab.slug}` })),
   ...plannedLabs.map(lab => ({ title: lab.title, track: lab.track, difficulty: lab.difficulty, href: undefined })),
 ];
 const tracks = [...new Set(rows.map(row => row.track))];
@@ -59,6 +59,7 @@ export default async function Dashboard() {
           <Heading size="xsmall" as="h2" id="details-heading">Catalog</Heading>
           <dl>
             <div><dt>Available labs</dt><dd>{labs.length}</dd></div>
+            <div><dt>Low-level design</dt><dd><LinkButton appearance="subtle" href="/labs/lld">Explore {lldLabs.length} LLD labs</LinkButton></dd></div>
             <div><dt>Coming soon</dt><dd>{plannedLabs.length}</dd></div>
             <div><dt>Tracks</dt><dd>{tracks.join(', ')}</dd></div>
           </dl>

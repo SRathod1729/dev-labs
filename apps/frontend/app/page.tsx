@@ -1,5 +1,5 @@
 import { auth } from '@clerk/nextjs/server';
-import { plannedLabs, urlShortener } from '@dev-labs/shared/labs';
+import { lldLabs, plannedLabs, urlShortener } from '@dev-labs/shared/labs';
 import { redirect } from 'next/navigation';
 import { clerkConfigured } from '../auth-config';
 import { ArrowDown, ArrowRight, ArrowUpRight, Braces, ClipboardCheck, Workflow } from 'lucide-react';
@@ -69,7 +69,8 @@ export default async function Home() {
             </div>
             <LinkButton href={labHref} iconAfter={<ArrowUpRight size={16} aria-hidden />}>Open lab</LinkButton>
           </div>
-          <p>{plannedLabs.length} more prompts on the roadmap</p>
+          <p>{lldLabs.length} low-level design exercises are ready to practice. {plannedLabs.length} more prompts are on the roadmap.</p>
+          <LinkButton appearance="subtle" href="/labs/lld" iconAfter={<ArrowRight size={16} aria-hidden />}>Explore LLD labs</LinkButton>
           <LinkButton appearance="subtle" href="/labs" iconAfter={<ArrowRight size={16} aria-hidden />}>Browse the lab catalog</LinkButton>
         </div>
       </section>
