@@ -10,6 +10,7 @@ import type { ArchitectureComponent } from './components';
 import type { Lab } from '@dev-labs/shared/labs';
 import type { Draft, SavedDraft, Scene } from '../../../draft';
 import { BrandLink } from '../../brand-link';
+import { ThemeToggle } from '../../theme-toggle';
 
 const Diagram = dynamic(() => import('./canvas'), { ssr: false, loading: () => <p className="loading">Loading canvas…</p> });
 const Editor = dynamic(() => import('./editor'), { ssr: false, loading: () => <p className="loading">Loading editor…</p> });
@@ -140,6 +141,7 @@ export default function Workspace({ lab, signedIn }: { lab: Lab; signedIn: boole
       <span className={`save-status ${saveError ? 'save-error' : ''}`} role="status">
         {saveError ? <><CircleAlert size={15} /> Save failed</> : !draft ? 'Loading…' : dirty ? 'Saving…' : <><Check size={15} /> Saved</>}
       </span>
+      <ThemeToggle />
     </header>
 
     {saveError && <div className="error-bar" role="alert">{saveError}<button onClick={() => setSaveError('')}>Retry save</button></div>}

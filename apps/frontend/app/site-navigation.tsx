@@ -4,6 +4,7 @@ import { UserButton, useAuth } from '@clerk/nextjs';
 import Link from 'next/link';
 import { LinkButton } from '../components';
 import { BrandLink } from './brand-link';
+import { ThemeToggle } from './theme-toggle';
 
 export type NavigationPage = 'dashboard' | 'labs' | 'my-labs';
 
@@ -21,6 +22,7 @@ export function SiteNavigation({ active, signedIn = false, checkingSession = fal
         <Link href="/my-labs" aria-current={active === 'my-labs' ? 'page' : undefined}>My labs</Link>
       </nav> : <span />}
       <div className="account-links">
+        <ThemeToggle />
         {checkingSession ? <span role="status">Checking session</span> : signedIn ? <UserButton /> : <>
           <LinkButton appearance="subtle" href="/sign-in">Sign in</LinkButton>
           <LinkButton appearance="primary" href="/sign-up">Create account</LinkButton>

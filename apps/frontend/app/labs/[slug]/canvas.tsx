@@ -7,6 +7,7 @@ import { useRef, useState } from 'react';
 import { Button, Modal } from '../../../components';
 import type { ArchitectureComponent } from './components';
 import type { Scene } from '../../../draft';
+import { useTheme } from '../../theme-toggle';
 
 export function download(file: Blob, name: string) {
   const url = URL.createObjectURL(file);
@@ -109,6 +110,7 @@ export default function Diagram({ scene, onChange, onReady }: {
   onChange: (scene: Scene) => void;
   onReady: (api: ExcalidrawImperativeAPI) => void;
 }) {
+  const theme = useTheme();
   const initial = useRef(scene);
   const last = useRef(signature(scene));
   const change: NonNullable<ExcalidrawProps['onChange']> = (elements, _appState, files) => {
@@ -128,7 +130,7 @@ export default function Diagram({ scene, onChange, onReady }: {
     initialData={{ ...initial.current, appState: { gridSize: 20, gridModeEnabled: true, currentItemFontFamily: 6, currentItemRoughness: 0 } }}
     onChange={change}
     excalidrawAPI={instance => { api.current = instance; onReady(instance); }}
-    theme="light"
+    theme={theme}
     UIOptions={{ canvasActions: { export: false, saveAsImage: false, saveToActiveFile: false, loadScene: false, toggleTheme: false, changeViewBackgroundColor: false } }}
   >
     <MainMenu>
