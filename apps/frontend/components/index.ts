@@ -4,6 +4,7 @@ export * from './button';
 export * from './heading';
 export * from './lozenge';
 export * from './modal';
+export * from './pane-divider';
 export * from './section-message';
 export * from './select';
 export * from './tabs';

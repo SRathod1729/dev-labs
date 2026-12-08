@@ -9,5 +9,5 @@ export default async function LabPage({ params }: { params: Promise<{ slug: stri
   const lab = labs.find(item => item.slug === slug);
   if (!lab) notFound();
   const user = clerkConfigured() ? (await auth()).userId : null;
-  return <Workspace key={`${slug}:${user ?? 'guest'}`} lab={lab} signedIn={Boolean(user)} />;
+  return <Workspace key={`${slug}:${user ?? 'guest'}`} lab={lab} />;
 }

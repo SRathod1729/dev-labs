@@ -105,3 +105,14 @@
 @media (max-width: 680px) {
   .ui-modal { width: 100vw; max-width: none; max-height: 100vh; height: 100vh; margin: 0; border-radius: 0; }
 }
+
+/* Focusable resize handles for split workspaces */
+.ui-pane-divider { display: grid; place-items: center; touch-action: none; user-select: none; border-radius: var(--ds-radius-small, 4px); }
+.ui-pane-divider::before { content: ''; border-radius: inherit; background: var(--ds-border-input, #8590a2); }
+.ui-pane-divider[aria-orientation="vertical"] { cursor: col-resize; }
+.ui-pane-divider[aria-orientation="vertical"]::before { width: 2px; height: 28px; }
+.ui-pane-divider[aria-orientation="horizontal"] { cursor: row-resize; }
+.ui-pane-divider[aria-orientation="horizontal"]::before { width: 28px; height: 2px; }
+.ui-pane-divider:hover, .ui-pane-divider:focus-visible, .ui-pane-divider:active { background: var(--ds-background-selected, #e9f2ff); }
+.ui-pane-divider:hover::before, .ui-pane-divider:focus-visible::before, .ui-pane-divider:active::before { background: var(--ds-border-focused, #388bff); }
+.ui-pane-divider:focus-visible { outline-offset: -2px; }
