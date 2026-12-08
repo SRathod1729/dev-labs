@@ -1,30 +1,31 @@
 import type { Metadata } from 'next';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { getCatalog } from '@dev-labs/shared/content';
+import { clerkConfigured } from '../../../auth-config';
 import { Heading, LinkButton } from '../../../components';
 import { SiteHeader } from '../../site-header';
-import { LldBrowser } from './lld-browser';
+import { LearningPath, LearningPathWithAccount, type Stage } from './learning-path';
 
-export const metadata: Metadata = { title: 'Low-level design labs' };
+export const metadata: Metadata = { title: 'Low-level design path' };
 
 export default function LldCatalog() {
   const { lldLabs, lldModules } = getCatalog();
-  const modules = lldModules.map(({ id, title, lessons }) => ({
+  const stages: Stage[] = lldModules.map(({ id, title, lessons }) => ({
     id, title, lessons: lessons.map(({ slug, title, difficulty, intro }) => ({ slug, title, difficulty, intro })),
   }));
+  const Path = clerkConfigured() ? LearningPathWithAccount : LearningPath;
   return <>
     <SiteHeader active="lld" />
     <main className="home learning-catalog lld-catalog">
-      <LinkButton appearance="subtle" spacing="compact" className="catalog-back" href="/labs" iconBefore={<ArrowLeft size={16} aria-hidden />}>Lab catalog</LinkButton>
+      <LinkButton appearance="subtle" spacing="compact" className="catalog-back" href="/labs" iconBefore={<ArrowLeft size={16} aria-hidden />}>Problems</LinkButton>
       <header className="page-header">
         <div>
-          <span className="ui-eyebrow">Track · {lldModules.length} modules · {lldLabs.length} exercises</span>
-          <Heading size="xlarge" as="h1">Low-level design labs</Heading>
-          <p>Practice with UML diagrams and TypeScript, from your first class to full machine-coding exercises.</p>
+          <span className="ui-eyebrow">Learning path · {stages.length} stages · {lldLabs.length} lessons</span>
+          <Heading size="xlarge" as="h1">Low-level design</Heading>
+          <p>Go from reading diagrams to machine-coding case studies, one stage at a time. Each lesson is modeled on the canvas and coded in the language you choose.</p>
         </div>
-        <LinkButton appearance="primary" href={`/labs/${lldModules[0].lessons[0].slug}`}iconAfter={<ArrowRight size={16} aria-hidden />}>Start the first lab</LinkButton>
       </header>
-      <LldBrowser modules={modules} />
+      <Path stages={stages} />
     </main>
   </>;
 }

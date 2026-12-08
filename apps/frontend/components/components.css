@@ -39,8 +39,12 @@
 /* Difficulty: three dots, filled up to the level */
 .ui-difficulty { display: inline-flex; align-items: center; gap: 3px; vertical-align: middle; white-space: nowrap; }
 .ui-difficulty i { width: 7px; height: 7px; border-radius: 50%; background: var(--dl-color-line-strong); }
-.ui-difficulty i.on { background: var(--dl-color-accent); }
-.ui-difficulty span { margin-left: 6px; font: var(--dl-text-body-small); color: var(--dl-color-ink-muted); }
+.ui-difficulty { --level: var(--dl-color-accent); }
+.ui-difficulty[data-level="easy"] { --level: var(--dl-color-success); }
+.ui-difficulty[data-level="medium"] { --level: var(--dl-color-warning); }
+.ui-difficulty[data-level="hard"] { --level: var(--dl-color-danger); }
+.ui-difficulty i.on { background: var(--level); }
+.ui-difficulty span { margin-left: 6px; font: var(--dl-text-body-small); font-weight: 500; color: var(--level); }
 
 /* Eyebrow: small monospace label above a heading */
 .ui-eyebrow { display: block; margin: 0 0 6px; font: var(--dl-text-label); letter-spacing: .06em; text-transform: uppercase; color: var(--dl-color-accent); }

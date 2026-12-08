@@ -50,7 +50,7 @@ async function responseData<T>(response: Response): Promise<T> {
 export default function Workspace({ lab }: { lab: Lab }) {
   const isLld = lab.track === 'Low-level design';
   const catalogHref = isLld ? '/labs/lld' : '/labs';
-  const catalogTitle = isLld ? 'LLD labs' : 'Lab catalog';
+  const catalogTitle = isLld ? 'LLD labs' : 'Problems';
   const endpoint = `/api/labs/${lab.slug}/draft`;
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saved, setSaved] = useState<Draft | null>(null);

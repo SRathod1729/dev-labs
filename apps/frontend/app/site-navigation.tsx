@@ -24,7 +24,7 @@ function AppRail({ active, counts }: { active?: NavigationPage; counts: LabCount
     <BrandLink />
     <nav aria-label="Main navigation">
       <RailLink href="/dashboard" page="dashboard" active={active}>Home</RailLink>
-      <RailLink href="/labs" page="labs" active={active} count={counts.labs}>Lab catalog</RailLink>
+      <RailLink href="/labs" page="labs" active={active} count={counts.labs}>Problems</RailLink>
       <RailLink href="/my-labs" page="my-labs" active={active}>My labs</RailLink>
     </nav>
     <nav aria-labelledby="rail-tracks">

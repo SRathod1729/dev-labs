@@ -62,7 +62,7 @@ export default async function Home() {
       <section className="practice-shell practice-library" aria-labelledby="library-heading">
         <div className="section-head">
           <Heading size="large" as="h2" id="library-heading">Choose a prompt</Heading>
-          <Link href="/labs">Lab catalog</Link>
+          <Link href="/labs">All problems</Link>
         </div>
         <div className="row-list">
           {systemLabs.map(lab => <Link className="row" key={lab.slug} href={`/labs/${lab.slug}`}>
