@@ -1,7 +1,7 @@
 'use client';
 
 import { Search, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { componentGroups, type ArchitectureComponent } from './components';
 
 export default function ComponentPalette({ onClose, onInsert }: {
@@ -11,6 +11,8 @@ export default function ComponentPalette({ onClose, onInsert }: {
   const [search, setSearch] = useState('');
   const [logosOnly, setLogosOnly] = useState(false);
   const [category, setCategory] = useState('');
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (list.current) list.current.scrollTop = 0; }, [search, category, logosOnly]);
   const terms = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const matching = componentGroups.filter(group => !category || group.name === category).map(group => ({
     ...group,
@@ -32,16 +34,16 @@ export default function ComponentPalette({ onClose, onInsert }: {
       </select>
       <label className="palette-logo-filter"><input type="checkbox" checked={logosOnly} onChange={event => setLogosOnly(event.target.checked)} /> Technology logos only</label>
     </div>
-    <div className="palette-list">
+    <div className="palette-list" ref={list}>
       {!matching.length && <p role="status">No matching components.</p>}
       {matching.map(group => <section key={group.name}>
         <h3>{group.name}</h3>
         {group.components.map(component => <button key={component.name} className="palette-component"
-          onClick={() => onInsert(component)} aria-label={`Insert ${component.name}`}>
+          onClick={() => onInsert(component)} aria-label={`Insert ${component.name}`} aria-description={component.description} title={component.description}>
           {/* Data URLs are generated locally from the imported icon assets. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="component-logo" src={component.icon} width={22} height={22} alt="" />
-          <span><strong>{component.name}</strong><small>{component.description}</small></span>
+          <img className="component-logo" src={component.icon} width={18} height={18} alt="" />
+          <strong>{component.name}</strong>
         </button>)}
       </section>)}
     </div>
