@@ -10,6 +10,11 @@
     "backend"
   ],
   "scripts": {
+    "db:generate": "prisma generate --schema backend/prisma/schema.prisma",
+    "db:deploy": "prisma migrate deploy --schema backend/prisma/schema.prisma",
+    "db:migrate": "prisma migrate dev --schema backend/prisma/schema.prisma",
+    "predev": "npm run db:generate",
+    "pretypecheck": "npm run db:generate",
     "dev": "node --env-file-if-exists=.env node_modules/concurrently/dist/bin/index.js -k \"node --watch backend/server.ts\" \"next dev frontend --hostname 0.0.0.0\"",
     "build": "npm run typecheck && node --env-file-if-exists=.env node_modules/next/dist/bin/next build frontend",
     "typecheck": "tsc --noEmit -p frontend && tsc --noEmit -p backend",
