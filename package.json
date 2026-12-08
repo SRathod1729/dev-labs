@@ -1,0 +1,23 @@
+{
+  "name": "dev-labs",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env node_modules/concurrently/dist/bin/index.js -k \"node --watch backend/server.ts\" \"next dev frontend --hostname 0.0.0.0\"",
+    "build": "npm run typecheck && node --env-file-if-exists=.env node_modules/next/dist/bin/next build frontend",
+    "typecheck": "tsc --noEmit -p frontend && tsc --noEmit -p backend",
+    "start": "node --env-file-if-exists=.env node_modules/concurrently/dist/bin/index.js -k \"node backend/server.ts\" \"next start frontend --hostname 0.0.0.0\""
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^5.9.3",
+    "concurrently": "^10.1.0"
+  }
+}

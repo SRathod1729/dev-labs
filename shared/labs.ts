@@ -1,0 +1,28 @@
+export const urlShortener = {
+  slug: 'url-shortener',
+  title: 'Design a URL shortener',
+  intro: 'Design a service that turns long URLs into short, shareable links and redirects visitors to their original destinations.',
+  requirements: [
+    'Accept an HTTP or HTTPS URL and return a unique short link.',
+    'Redirect visitors to the original URL when a short link is resolved.',
+    'Return a clear result for missing or expired links.',
+  ],
+  scale: ['1 million new links per day', '100 redirects per new link', 'Links expire after 1 year'],
+  questions: [
+    'How will you generate short codes and handle collisions?',
+    'Which parts of the redirect path need to scale independently?',
+    'How will an expired link behave if it is still cached?',
+  ],
+  review: [
+    'I traced link creation and redirects on the diagram.',
+    'I defined the service and repository contracts.',
+    'I described how collisions and expired links are handled.',
+  ],
+  starter: {
+    'short-link.ts': 'export interface ShortLink {\n  code: string;\n  destination: string;\n  expiresAt: Date;\n}\n',
+    'link-repository.ts': "import type { ShortLink } from './short-link';\n\nexport interface LinkRepository {\n  // Define the operations your service needs.\n}\n",
+    'link-service.ts': "import type { LinkRepository } from './link-repository';\n\nexport class LinkService {\n  constructor(private readonly links: LinkRepository) {}\n\n  // Define how to create and resolve a link.\n}\n",
+  },
+};
+export const labs = [urlShortener];
+export type Lab = (typeof labs)[number];
