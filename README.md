@@ -60,7 +60,7 @@ npm run images -w apps/runner
 npm run dev
 ```
 
-Open http://localhost:3000. `npm run dev` starts three processes: the API, the runner, and Next.js. `npm run images` builds the custom images and pulls the language images on first use (about 3 GB). The runner prints `Runner ready` with the Docker version once it can start containers; if Docker is not running it warns and runs fail until Docker answers.
+Open http://localhost:3000. `npm run dev` starts three processes: the API, the runner, and Next.js. `npm run images` pulls the language images and builds the custom ones (about 3 GB, once). Without them, the first run in each language has to download its image and can time out. The runner prints `Runner ready` with the Docker version once it can start containers; if Docker is not running it warns and runs fail until Docker answers.
 
 To use your own database, set `DATABASE_URL` in `.env`. Prisma Migrate initializes the database before startup.
 
