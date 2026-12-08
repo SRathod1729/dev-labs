@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 
 export type ButtonAppearance = 'default' | 'primary' | 'subtle' | 'warning' | 'danger';
 
@@ -24,7 +24,7 @@ function Content({ iconBefore, iconAfter, children }: Shared) {
 
 /** Button. Use `LinkButton` when the action navigates. */
 export function Button({ appearance, spacing, iconBefore, iconAfter, isSelected, shouldFitContainer, isDisabled, className, children, type = 'button', ...rest }:
-  Shared & { isDisabled?: boolean } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'disabled'>) {
+  Shared & { isDisabled?: boolean; ref?: Ref<HTMLButtonElement> } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'disabled'>) {
   return <button {...rest} type={type} disabled={isDisabled} aria-pressed={isSelected}
     className={classes({ appearance, spacing, isSelected, shouldFitContainer }, className)}>
     <Content iconBefore={iconBefore} iconAfter={iconAfter}>{children}</Content>

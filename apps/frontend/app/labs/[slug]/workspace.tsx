@@ -3,12 +3,13 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { AlignLeft, BookOpen, Check, ChevronRight, ChevronDown, CircleAlert, Code2, Download, Layers3, PencilRuler, X } from 'lucide-react';
+import { AlignLeft, BookOpen, Check, ChevronRight, ChevronDown, CircleAlert, Code2, Download, LayoutPanelLeft, Layers3, Maximize, Maximize2, Minimize, Minimize2, Minus, PencilRuler } from 'lucide-react';
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 import ComponentPalette from './component-palette';
 import type { ArchitectureComponent } from './components';
 import { fileName, findLanguage, languages, starterFiles, type Lab, type LanguageId } from '@dev-labs/shared/labs';
 import type { CodeEditor } from './editor';
+import { LayoutPicker, layouts, type Layout } from './layout-picker';
 import type { Draft, SavedDraft, Scene } from '../../../draft';
 import { BrandLink } from '../../brand-link';
 import { ThemeToggle } from '../../theme-toggle';
@@ -20,6 +21,9 @@ const Editor = dynamic(() => import('./editor'), { ssr: false, loading: () => <p
 const difficultyAppearance = { Easy: 'success', Medium: 'moved', Hard: 'removed' } as const;
 
 const problemPane = { initial: 38, min: 26, max: 56 };
+
+// Where the problem panel sits. Remembered per browser; it is a viewing preference, not part of the draft.
+const layoutStorageKey = 'dev-labs-lab-layout';
 
 function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'The draft service is unavailable.';
@@ -49,6 +53,12 @@ export default function Workspace({ lab }: { lab: Lab }) {
   const [brief, setBrief] = useState(true);
   const [briefTab, setBriefTab] = useState(0);
   const [problemWidth, setProblemWidth] = useState(problemPane.initial);
+  const [layout, setLayout] = useState<Layout>('left');
+  const [maximized, setMaximized] = useState<'brief' | 'work' | null>(null);
+  const [fullScreen, setFullScreen] = useState(false);
+  const [layoutMenu, setLayoutMenu] = useState(false);
+  const workspaceRef = useRef<HTMLDivElement>(null);
+  const layoutButton = useRef<HTMLButtonElement>(null);
   const [file, setFile] = useState(() => lab.entryFile ?? Object.keys(lab.starter)[0]);
   const [diagramApi, setDiagramApi] = useState<ExcalidrawImperativeAPI | null>(null);
   const [codeEditor, setCodeEditor] = useState<CodeEditor | null>(null);
@@ -105,6 +115,36 @@ export default function Workspace({ lab }: { lab: Lab }) {
     setDraft(current => current && { ...current, scene });
   }, []);
 
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(layoutStorageKey);
+      if (layouts.some(option => option.id === saved)) setLayout(saved as Layout);
+    } catch {
+      // Storage can be unavailable (private windows); the default layout still works.
+    }
+    const sync = () => setFullScreen(document.fullscreenElement === workspaceRef.current);
+    document.addEventListener('fullscreenchange', sync);
+    return () => document.removeEventListener('fullscreenchange', sync);
+  }, []);
+
+  function changeLayout(next: Layout) {
+    setLayout(next);
+    setBrief(true);
+    setMaximized(null);
+    try {
+      localStorage.setItem(layoutStorageKey, next);
+    } catch {
+      // The layout still changes for this visit.
+    }
+  }
+
+  function toggleFullScreen() {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void workspaceRef.current?.requestFullscreen().catch(() => setFullScreen(false));
+  }
+
+  const closeLayoutMenu = useCallback(() => setLayoutMenu(false), []);
+
   function changeTab(next: 'hld' | 'lld') {
     setTab(next);
     setExportError('');
@@ -151,7 +191,9 @@ export default function Workspace({ lab }: { lab: Lab }) {
 
   const hasElements = draft?.scene.elements?.some(element => !element.isDeleted);
   const checked = draft?.review.filter(Boolean).length ?? 0;
-  return <div className="workspace">
+  const showBrief = brief && maximized !== 'work';
+  const showWork = maximized !== 'brief';
+  return <div className="workspace" ref={workspaceRef}>
     <header className="workspace-bar">
       <BrandLink />
       <span className="bar-divider" aria-hidden />
@@ -163,12 +205,23 @@ export default function Workspace({ lab }: { lab: Lab }) {
       <span className={`save-status ${saveError ? 'save-error' : ''}`} role="status">
         {saveError ? <><CircleAlert size={15} /> Save failed</> : !draft ? 'Loading…' : dirty ? 'Saving…' : <><Check size={15} /> Saved</>}
       </span>
+      <Button appearance="subtle" spacing="compact" ref={layoutButton} aria-haspopup="dialog" aria-expanded={layoutMenu}
+        iconBefore={<LayoutPanelLeft size={16} aria-hidden />} onClick={() => setLayoutMenu(open => !open)}>
+        <span className="bar-label">Layout</span>
+      </Button>
+      <Button appearance="subtle" spacing="compact" className="bar-icon" aria-label={fullScreen ? 'Exit full screen' : 'Full screen'}
+        title={fullScreen ? 'Exit full screen' : 'Full screen'} isSelected={fullScreen}
+        iconBefore={fullScreen ? <Minimize size={16} aria-hidden /> : <Maximize size={16} aria-hidden />} onClick={toggleFullScreen} />
       <ThemeToggle />
+      {layoutMenu && <LayoutPicker anchor={layoutButton} layout={layout} problemVisible={brief} fullScreen={fullScreen}
+        onLayout={changeLayout} onToggleFullScreen={toggleFullScreen} onClose={closeLayoutMenu}
+        onToggleProblem={() => { setBrief(visible => !visible); setMaximized(null); }} />}
     </header>
 
     {saveError && <div className="error-bar" role="alert">{saveError}<button onClick={() => setSaveError('')}>Retry save</button></div>}
-    <main className={brief ? 'lab-layout' : 'lab-layout brief-closed'} style={{ '--problem-width': `${problemWidth}%` } as CSSProperties}>
-      {brief && <aside className="brief problem-panel" id="exercise-brief" aria-label="Problem and design review">
+    <main className={showBrief && showWork ? 'lab-layout' : 'lab-layout single-pane'} data-layout={layout}
+      style={{ '--problem-width': `${problemWidth}%` } as CSSProperties}>
+      {showBrief && <aside className="brief problem-panel" id="exercise-brief" aria-label="Problem and design review">
         <Tabs id="exercise-details" tabs={['Problem', 'Design review']} selected={briefTab} onChange={setBriefTab}>
           {briefTab === 0 ? <div className="brief-body">
             <div className="problem-title">
@@ -201,17 +254,22 @@ export default function Workspace({ lab }: { lab: Lab }) {
             </section>
           </div>}
         </Tabs>
-        <Button appearance="subtle" spacing="compact" className="panel-icon" aria-label="Hide problem panel"
-          onClick={() => setBrief(false)} iconBefore={<X size={16} aria-hidden />} />
+        <div className="panel-actions">
+          <Button appearance="subtle" spacing="compact" aria-label={maximized === 'brief' ? 'Restore problem panel' : 'Maximize problem panel'}
+            title={maximized === 'brief' ? 'Restore' : 'Maximize'} onClick={() => setMaximized(current => current === 'brief' ? null : 'brief')}
+            iconBefore={maximized === 'brief' ? <Minimize2 size={16} aria-hidden /> : <Maximize2 size={16} aria-hidden />} />
+          <Button appearance="subtle" spacing="compact" aria-label="Minimize problem panel" title="Minimize"
+            onClick={() => { setBrief(false); setMaximized(null); }} iconBefore={<Minus size={16} aria-hidden />} />
+        </div>
       </aside>}
 
-      {brief && <PaneDivider orientation="vertical" label="Resize problem pane" controls="exercise-brief"
-        value={problemWidth} {...problemPane} onResize={setProblemWidth} />}
+      {showBrief && showWork && <PaneDivider orientation={layout === 'top' ? 'horizontal' : 'vertical'} reverse={layout !== 'left'}
+        label="Resize problem pane" controls="exercise-brief" value={problemWidth} {...problemPane} onResize={setProblemWidth} />}
 
-      <section className="work-area problem-panel" aria-label="Lab workspace">
+      <section className="work-area problem-panel" aria-label="Lab workspace" hidden={!showWork}>
         <div className="toolbar">
           <div className="tab-group" aria-label="Design view">
-            {!brief && <button className="icon reveal" aria-label="Show problem" aria-controls="exercise-brief" onClick={() => setBrief(true)}><BookOpen size={17} /></button>}
+            {!showBrief && <button className="icon reveal" aria-label="Show problem" aria-controls="exercise-brief" onClick={() => { setBrief(true); setMaximized(null); }}><BookOpen size={17} /></button>}
             <button className="tab" aria-pressed={tab === 'hld'} onClick={() => changeTab('hld')}><PencilRuler size={16} /> {isLld ? 'UML' : 'HLD'} <span>Canvas</span></button>
             <button className="tab" aria-pressed={tab === 'lld'} onClick={() => changeTab('lld')}><Code2 size={16} /> {isLld ? 'Code' : 'LLD'} <span>Editor</span></button>
           </div>
@@ -229,11 +287,15 @@ export default function Workspace({ lab }: { lab: Lab }) {
             <Select className="language-select" isCompact aria-label="Language" disabled={!draft}
               options={languages.map(({ id, label }) => ({ value: id, label }))} value={language.id}
               onChange={id => id && changeLanguage(id as LanguageId)} />
-            <Button spacing="compact" iconBefore={<AlignLeft size={16} aria-hidden />} isDisabled={!codeEditor || !language.formattable}
-              title={language.formattable ? 'Format document (Shift+Alt+F)' : `Formatting is available for TypeScript and JavaScript`}
+            <Button spacing="compact" iconBefore={<AlignLeft size={16} aria-hidden />} isDisabled={!codeEditor}
+              title="Format document (Shift+Alt+F)"
               onClick={() => void codeEditor?.getAction('editor.action.formatDocument')?.run()}><span>Format</span></Button>
             <Button spacing="compact" iconBefore={<Download size={16} aria-hidden />} isDisabled={!draft} onClick={() => void exportWork('snippet')}><span>Download</span></Button>
           </div>}
+          <Button appearance="subtle" spacing="compact" className="panel-toggle"
+            aria-label={maximized === 'work' ? 'Restore workspace' : 'Maximize workspace'} title={maximized === 'work' ? 'Restore' : 'Maximize'}
+            onClick={() => setMaximized(current => current === 'work' ? null : 'work')}
+            iconBefore={maximized === 'work' ? <Minimize2 size={16} aria-hidden /> : <Maximize2 size={16} aria-hidden />} />
         </div>
         {exportError && <p className="error-bar" role="alert">{exportError}</p>}
         {loadError && <div className="loading" role="alert">{loadError} <button onClick={() => void load()}>Retry</button></div>}

@@ -3,13 +3,13 @@ import type { Lab } from './lab.ts';
 // Languages a learner can write a lab in. TypeScript uses the lab's own starter files;
 // every other language gets one starter file built from the lab brief.
 export const languages = [
-  { id: 'typescript', label: 'TypeScript', short: 'TS', editor: 'typescript', formattable: true },
-  { id: 'javascript', label: 'JavaScript', short: 'JS', editor: 'javascript', formattable: true },
-  { id: 'python', label: 'Python', short: 'PY', editor: 'python', formattable: false },
-  { id: 'java', label: 'Java', short: 'JAVA', editor: 'java', formattable: false },
-  { id: 'csharp', label: 'C#', short: 'C#', editor: 'csharp', formattable: false },
-  { id: 'go', label: 'Go', short: 'GO', editor: 'go', formattable: false },
-  { id: 'cpp', label: 'C++', short: 'C++', editor: 'cpp', formattable: false },
+  { id: 'typescript', label: 'TypeScript', short: 'TS', editor: 'typescript' },
+  { id: 'javascript', label: 'JavaScript', short: 'JS', editor: 'javascript' },
+  { id: 'python', label: 'Python', short: 'PY', editor: 'python' },
+  { id: 'java', label: 'Java', short: 'JAVA', editor: 'java' },
+  { id: 'csharp', label: 'C#', short: 'C#', editor: 'csharp' },
+  { id: 'go', label: 'Go', short: 'GO', editor: 'go' },
+  { id: 'cpp', label: 'C++', short: 'C++', editor: 'cpp' },
 ] as const;
 
 export type Language = (typeof languages)[number];

@@ -14,7 +14,7 @@ Dev Labs has its own design system, **Workbench**: a quiet developer-tool look (
 
 ### Components
 
-- Import UI from `apps/frontend/components` (`Button`, `LinkButton`, `Heading`, `Lozenge`, `Difficulty`, `Modal`, `SectionMessage`, `TextField`, `Select`, `Tabs`, `PaneDivider`). These are our own code, styled in `components/components.css`, and are meant to be edited.
+- Import UI from `apps/frontend/components` (`Button`, `LinkButton`, `Heading`, `Lozenge`, `Difficulty`, `Modal`, `Popover`, `ContextMenu`, `CommandPalette`, `SectionMessage`, `TextField`, `Select`, `Tabs`, `PaneDivider`). These are our own code, styled in `components/components.css`, and are meant to be edited.
 - Do not install UI component libraries (Atlassian, MUI, shadcn, and so on). Build what is missing.
 - Need a component that does not exist (dropdown menu, tooltip, spinner)? Add it to `components/` the same way: a small `.tsx` file, `ui-` prefixed classes in `components.css`, export from `components/index.ts`. Give it full keyboard support and visible focus, following the WAI-ARIA pattern for that widget.
 - Components stay server-safe unless they need state or effects. Only then add `'use client'` (see `tabs.tsx`).

@@ -2,8 +2,10 @@
 
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
 
-export function PaneDivider({ orientation, label, controls, value, min, max, initial, onResize }: {
+export function PaneDivider({ orientation, reverse = false, label, controls, value, min, max, initial, onResize }: {
   orientation: 'vertical' | 'horizontal';
+  /** Set when the controlled pane is after the divider (right of it) or above a horizontal divider. */
+  reverse?: boolean;
   label: string;
   controls: string;
   value: number;
@@ -34,13 +36,14 @@ export function PaneDivider({ orientation, label, controls, value, min, max, ini
   function moveDrag(event: PointerEvent<HTMLDivElement>) {
     const current = drag.current;
     if (!current || current.pointerId !== event.pointerId) return;
-    const delta = vertical ? event.clientX - current.start : current.start - event.clientY;
+    const delta = (vertical ? event.clientX - current.start : current.start - event.clientY) * (reverse ? -1 : 1);
     resize(current.value + delta / current.span * 100);
   }
 
   function resizeWithKeys(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === (vertical ? 'ArrowLeft' : 'ArrowDown')) resize(value - 2);
-    else if (event.key === (vertical ? 'ArrowRight' : 'ArrowUp')) resize(value + 2);
+    const step = reverse ? -2 : 2;
+    if (event.key === (vertical ? 'ArrowLeft' : 'ArrowDown')) resize(value - step);
+    else if (event.key === (vertical ? 'ArrowRight' : 'ArrowUp')) resize(value + step);
     else if (event.key === 'Home') resize(min);
     else if (event.key === 'End') resize(max);
     else return;
