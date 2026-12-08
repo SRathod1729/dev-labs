@@ -1,3 +1,5 @@
+import { ClerkProvider } from '@clerk/nextjs';
+import { clerkConfigured } from '../auth-config';
 import { token } from '@atlaskit/tokens';
 import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
@@ -15,5 +17,5 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     '--lab-selected-surface': token('color.background.selected', '#e8f0ff'),
     '--lab-selected-text': token('color.text.selected', '#1c58c0'),
   } as CSSProperties;
-  return <html lang="en"><body style={theme}>{children}</body></html>;
+  return <html lang="en"><body style={theme}>{clerkConfigured() ? <ClerkProvider signInUrl="/sign-in" signUpUrl="/sign-up" signInFallbackRedirectUrl="/my-labs" signUpFallbackRedirectUrl="/my-labs" afterSignOutUrl="/">{children}</ClerkProvider> : children}</body></html>;
 }

@@ -1,22 +1,28 @@
 import Link from 'next/link';
-import { ArrowRight, PanelsTopLeft, PencilRuler, Code2 } from 'lucide-react';
+import { ArrowRight, CheckSquare, Code2, PencilRuler, Workflow } from 'lucide-react';
 import { urlShortener } from '../../shared/labs';
+import { SiteHeader } from './site-header';
 
 export default function Home() {
   return <>
-    <header className="home-bar"><Link className="brand" href="/"><PanelsTopLeft size={20} /> Dev Labs</Link></header>
-    <main className="home">
-      <section className="home-intro">
-        <h1>Practice system design</h1>
-        <p>Sketch the architecture, then work through the interfaces and types that make it concrete.</p>
-        <Link className="primary" href={`/labs/${urlShortener.slug}`}>Start URL Shortener Lab <ArrowRight size={17} /></Link>
-      </section>
-      <section className="home-exercise">
-        <div><h2>{urlShortener.title}</h2><p>{urlShortener.intro}</p></div>
-        <div className="home-tools">
-          <div><PencilRuler size={19} /><div><strong>HLD canvas</strong><p>Draw services, storage, and request flows.</p></div></div>
-          <div><Code2 size={19} /><div><strong>LLD editor</strong><p>Define your contracts in TypeScript.</p></div></div>
+    <SiteHeader active="home" />
+    <main className="home product-home">
+      <section className="home-intro home-hero">
+        <div>
+          <h1>Practice by building.</h1>
+          <p>Work through a real design problem. Sketch how the system fits together, then define the interfaces that make it work.</p>
+          <Link className="primary" href="/labs">Browse labs <ArrowRight size={17} /></Link>
         </div>
+        <div className="home-workflow" aria-label="How a design lab works">
+          <div><PencilRuler size={20} /><div><strong>Draw the architecture</strong><p>Map components and request flows.</p></div></div>
+          <div><Code2 size={20} /><div><strong>Write the contracts</strong><p>Draft service and storage interfaces.</p></div></div>
+          <div><CheckSquare size={20} /><div><strong>Review your design</strong><p>Check how it handles the exercise requirements.</p></div></div>
+        </div>
+      </section>
+      <section className="home-exercise feature-exercise" aria-labelledby="first-lab">
+        <div className="track-icon"><Workflow size={25} /></div>
+        <div><span className="track-label">System design</span><h2 id="first-lab">{urlShortener.title}</h2><p>{urlShortener.intro}</p></div>
+        <Link className="outline-button" href={`/labs/${urlShortener.slug}`}>Start lab <ArrowRight size={16} /></Link>
       </section>
     </main>
   </>;

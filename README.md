@@ -21,4 +21,10 @@ Open http://localhost:3000. Alternatively, set `DATABASE_URL` in the root `.env`
 
 Use `npm run typecheck`, `npm run build`, and `npm start` for a production build and server. Next.js proxies the API on the same origin. Rebuild if you change `LAB_API_PORT`.
 
-Drafts are attached to a private browser cookie. Clearing that cookie or changing browsers loses access to the existing draft. The canvas and snippets autosave, and revision checks prevent a stale tab from silently overwriting a newer draft. Export the diagram as PNG or Excalidraw JSON and download each TypeScript file from the editor. Snippets are saved as text for the exercise and self-review.
+Guest drafts are attached to a private browser cookie. Clearing that cookie or changing browsers loses access to that guest draft. The canvas and snippets autosave, and revision checks prevent a stale tab from silently overwriting a newer draft. Export the diagram as PNG or Excalidraw JSON and download each TypeScript file from the editor. Snippets are saved as text for the exercise and self-review.
+
+## Accounts
+
+Create a Clerk application and set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` in the root `.env`. Set `CLERK_AUTHORIZED_ORIGINS` to the exact frontend origins, including the HTTPS preview origin if used. Build again after changing the keys.
+
+Signed-in learners can use **My labs** to resume drafts across browsers. Guest drafts are stored separately in the original browser. To reuse a guest diagram or snippet later, export it before switching to the account workspace. When Clerk keys are absent, the lab remains available in guest mode.

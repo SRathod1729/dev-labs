@@ -21,7 +21,7 @@ async function responseData<T>(response: Response): Promise<T> {
   return data;
 }
 
-export default function Workspace({ lab }: { lab: Lab }) {
+export default function Workspace({ lab, signedIn }: { lab: Lab; signedIn: boolean }) {
   const endpoint = `/api/labs/${lab.slug}/draft`;
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saved, setSaved] = useState<Draft | null>(null);
@@ -34,6 +34,7 @@ export default function Workspace({ lab }: { lab: Lab }) {
   const [file, setFile] = useState('link-service.ts');
   const [diagramApi, setDiagramApi] = useState<ExcalidrawImperativeAPI | null>(null);
   const revision = useRef(0);
+  const scope = useRef('');
   const initialRequest = useRef<Promise<SavedDraft> | null>(null);
   const dirty = draft !== saved;
 
@@ -43,6 +44,7 @@ export default function Workspace({ lab }: { lab: Lab }) {
     try {
       const loaded = await initialRequest.current;
       revision.current = loaded.revision;
+      scope.current = loaded.scope;
       setSaved(loaded.draft);
       setDraft(loaded.draft);
     } catch (error) {
@@ -60,7 +62,7 @@ export default function Workspace({ lab }: { lab: Lab }) {
         const result = await fetch(endpoint, {
           method: 'PUT',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ draft, revision: revision.current }),
+          body: JSON.stringify({ draft, revision: revision.current, scope: scope.current }),
         }).then(responseData<{ revision: number }>);
         revision.current = result.revision;
         setSaved(draft);
@@ -165,6 +167,8 @@ export default function Workspace({ lab }: { lab: Lab }) {
         </div>}
       </section>
     </main>
-    <footer className="workspace-footer"><Link href="/"><ArrowLeft size={14} /> All labs</Link><span>Drafts are saved to this browser session.</span></footer>
+    <footer className="workspace-footer"><Link href="/labs"><ArrowLeft size={14} /> All labs</Link>
+      {signedIn ? <Link href="/my-labs">Saved to your account · My labs</Link> :
+        <span>Guest draft · This browser only. <Link href={`/sign-in?redirect_url=${encodeURIComponent('/labs/' + lab.slug)}`}>Sign in</Link></span>}</footer>
   </div>;
 }

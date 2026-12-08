@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@clerk/express": "^2.1.105",
     "@types/express": "^5.0.6",
     "express": "^5.3.0",
     "pg": "^8.16.3",
