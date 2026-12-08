@@ -1,21 +1,19 @@
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { labs, lldLabs, plannedLabs, systemLabs } from '@dev-labs/shared/labs';
-import { ArrowRight, BookOpen } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { clerkConfigured } from '../../auth-config';
-import { Heading, LinkButton, Lozenge, type LozengeAppearance } from '../../components';
-import { SavedLabs } from '../my-labs/saved-labs';
+import { Difficulty, Heading, Lozenge } from '../../components';
+import { ResumeLab } from '../my-labs/saved-labs';
 import { AuthSetup, SiteHeader } from '../site-header';
 
 export const dynamic = 'force-dynamic';
 
-const difficulty: Record<string, LozengeAppearance> = { Easy: 'success', Medium: 'moved', Hard: 'removed' };
-
 const rows = [
-  ...systemLabs.map(lab => ({ title: lab.title, track: lab.track, difficulty: lab.difficulty, href: `/labs/${lab.slug}` })),
+  ...systemLabs.map(lab => ({ title: lab.title, track: lab.track, difficulty: lab.difficulty, href: `/labs/${lab.slug}` as string | undefined })),
   ...plannedLabs.map(lab => ({ title: lab.title, track: lab.track, difficulty: lab.difficulty, href: undefined })),
 ];
-const tracks = [...new Set(rows.map(row => row.track))];
 
 export default async function Dashboard() {
   if (!clerkConfigured()) return <><SiteHeader /><main className="auth-page"><AuthSetup /></main></>;
@@ -27,44 +25,43 @@ export default async function Dashboard() {
     <main className="home dashboard">
       <header className="page-header">
         <div>
-          <Heading size="large" as="h1">{user?.firstName ? `Welcome back, ${user.firstName}` : 'Dashboard'}</Heading>
+          <Heading size="xlarge" as="h1">{user?.firstName ? `Welcome back, ${user.firstName}` : 'Home'}</Heading>
           <p>Pick up a draft or start a new lab.</p>
         </div>
-        <LinkButton appearance="primary" href="/labs" iconBefore={<BookOpen size={16} aria-hidden />}>Browse labs</LinkButton>
       </header>
 
-      <div className="dashboard-layout">
-        <div className="dashboard-main">
-          <section aria-labelledby="drafts-heading">
-            <Heading size="small" as="h2" id="drafts-heading">Continue where you left off</Heading>
-            <SavedLabs />
-          </section>
+      <ResumeLab firstLab={labs[0]} />
 
-          <section aria-labelledby="labs-heading">
-            <Heading size="small" as="h2" id="labs-heading">Labs</Heading>
-            <table className="lab-table">
-              <thead><tr><th scope="col">Lab</th><th scope="col">Track</th><th scope="col">Difficulty</th><th scope="col">Status</th><th scope="col"><span className="sr-only">Action</span></th></tr></thead>
-              <tbody>{rows.map(row => <tr key={row.title}>
-                <td>{row.title}</td>
-                <td>{row.track}</td>
-                <td><Lozenge appearance={difficulty[row.difficulty]}>{row.difficulty}</Lozenge></td>
-                <td>{row.href ? <Lozenge appearance="inprogress">Available</Lozenge> : <Lozenge>Coming soon</Lozenge>}</td>
-                <td>{row.href && <LinkButton spacing="compact" href={row.href} iconAfter={<ArrowRight size={16} aria-hidden />}>Open</LinkButton>}</td>
-              </tr>)}</tbody>
-            </table>
-          </section>
+      <section aria-labelledby="labs-heading">
+        <div className="section-head">
+          <Heading size="small" as="h2" id="labs-heading">System design</Heading>
+          <Link href="/labs">View catalog</Link>
         </div>
+        <div className="row-list">{rows.map(row => {
+          const cells = <>
+            <span className="row-title">{row.title}</span>
+            <span className="row-meta">{row.track}</span>
+            <Difficulty level={row.difficulty} />
+            {row.href ? <span className="row-action">Open <ArrowRight size={16} aria-hidden /></span> : <Lozenge>Coming soon</Lozenge>}
+          </>;
+          return row.href
+            ? <Link className="row" key={row.title} href={row.href}>{cells}</Link>
+            : <div className="row row-disabled" key={row.title}>{cells}</div>;
+        })}</div>
+      </section>
 
-        <aside className="details-panel" aria-labelledby="details-heading">
-          <Heading size="xsmall" as="h2" id="details-heading">Catalog</Heading>
-          <dl>
-            <div><dt>Available labs</dt><dd>{labs.length}</dd></div>
-            <div><dt>Low-level design</dt><dd><LinkButton appearance="subtle" href="/labs/lld">Explore {lldLabs.length} LLD labs</LinkButton></dd></div>
-            <div><dt>Coming soon</dt><dd>{plannedLabs.length}</dd></div>
-            <div><dt>Tracks</dt><dd>{tracks.join(', ')}</dd></div>
-          </dl>
-        </aside>
-      </div>
+      <section aria-labelledby="lld-heading">
+        <div className="section-head">
+          <Heading size="small" as="h2" id="lld-heading">Low-level design</Heading>
+          <Link href="/labs/lld">View all {lldLabs.length}</Link>
+        </div>
+        <div className="row-list">{lldLabs.slice(0, 4).map(lab => <Link className="row" key={lab.slug} href={`/labs/${lab.slug}`}>
+          <span className="row-title">{lab.title}</span>
+          <span className="row-meta">{lab.track}</span>
+          <Difficulty level={lab.difficulty} />
+          <span className="row-action">Open <ArrowRight size={16} aria-hidden /></span>
+        </Link>)}</div>
+      </section>
     </main>
   </>;
 }

@@ -1,27 +1,25 @@
 'use client';
 
 import { useAuth } from '@clerk/nextjs';
-import { labs } from '@dev-labs/shared/labs';
+import { labs, type Lab } from '@dev-labs/shared/labs';
+import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { Button, LinkButton } from '../../components';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Button, Difficulty, Heading, LinkButton } from '../../components';
 
 type Draft = { lab: string; updated_at: string };
+type SavedLab = { lab: Lab; updatedAt: string };
 type DraftState =
   | { status: 'loading' | 'expired' | 'error' }
-  | { status: 'ready'; drafts: Draft[] };
+  | { status: 'ready'; drafts: SavedLab[] };
 
 const savedDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' });
 
-export function SavedLabs() {
-  const { getToken, isLoaded, isSignedIn, userId } = useAuth();
-  if (!isLoaded) return <p role="status">Checking your session…</p>;
-  if (!isSignedIn) return <LinkButton appearance="primary" href="/sign-in">Sign in to see your labs</LinkButton>;
-
-  return <DraftList key={userId} getToken={getToken} />;
+function SavedOn({ date }: { date: string }) {
+  return <time dateTime={date}>{savedDate.format(new Date(date))}</time>;
 }
 
-function DraftList({ getToken }: { getToken: () => Promise<string | null> }) {
+function useDrafts(getToken: () => Promise<string | null>) {
   const [state, setState] = useState<DraftState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
 
@@ -53,7 +51,16 @@ function DraftList({ getToken }: { getToken: () => Promise<string | null> }) {
           return;
         }
         if (!response.ok) throw new Error('Draft request failed.');
-        update({ status: 'ready', drafts: await response.json() });
+        const drafts: Draft[] = await response.json();
+        update({
+          status: 'ready',
+          drafts: drafts
+            .flatMap(draft => {
+              const lab = labs.find(item => item.slug === draft.lab);
+              return lab ? [{ lab, updatedAt: draft.updated_at }] : [];
+            })
+            .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
+        });
       } catch {
         update({ status: 'error' });
       } finally {
@@ -68,22 +75,59 @@ function DraftList({ getToken }: { getToken: () => Promise<string | null> }) {
     };
   }, [attempt, getToken]);
 
-  if (state.status === 'loading') return <p role="status">Loading your drafts…</p>;
-  if (state.status !== 'ready') return <>
+  const retry = () => { setState({ status: 'loading' }); setAttempt(value => value + 1); };
+  return { state, retry };
+}
+
+/** Loads the signed-in user's drafts and hands them to `children`; covers loading and error states. */
+function WithDrafts({ children }: { children: (drafts: SavedLab[]) => ReactNode }) {
+  const { getToken, isLoaded, isSignedIn, userId } = useAuth();
+  if (!isLoaded) return <p className="empty-state" role="status">Checking your session…</p>;
+  if (!isSignedIn) return <LinkButton appearance="primary" href="/sign-in">Sign in to see your labs</LinkButton>;
+  return <DraftLoader key={userId} getToken={getToken}>{children}</DraftLoader>;
+}
+
+function DraftLoader({ getToken, children }: { getToken: () => Promise<string | null>; children: (drafts: SavedLab[]) => ReactNode }) {
+  const { state, retry } = useDrafts(getToken);
+  if (state.status === 'loading') return <p className="empty-state" role="status">Loading your drafts…</p>;
+  if (state.status !== 'ready') return <div className="empty-state">
     <p role="status">{state.status === 'expired' ? 'Your session could not be verified. Try again or sign out and sign back in.' : 'Your drafts are temporarily unavailable.'}</p>
-    <Button onClick={() => { setState({ status: 'loading' }); setAttempt(value => value + 1); }}>Try again</Button>
-  </>;
+    <Button onClick={retry}>Try again</Button>
+  </div>;
+  return children(state.drafts);
+}
 
-  if (!state.drafts.length) return <p>No drafts yet. <Link href="/labs">Browse the catalog</Link> to start a lab.</p>;
+/** Every saved draft, newest first, as rows. */
+export function SavedLabs() {
+  return <WithDrafts>{drafts => drafts.length
+    ? <div className="row-list">{drafts.map(({ lab, updatedAt }) => <Link className="row" key={lab.slug} href={`/labs/${lab.slug}`}>
+      <span className="row-title">{lab.title}</span>
+      <span className="row-meta">{lab.track}</span>
+      <span className="row-meta">Saved <SavedOn date={updatedAt} /></span>
+      <span className="row-action">Resume <ArrowRight size={16} aria-hidden /></span>
+    </Link>)}</div>
+    : <p className="empty-state">No drafts yet. <Link href="/labs">Browse the catalog</Link> to start a lab.</p>}
+  </WithDrafts>;
+}
 
-  return <div className="catalog-list">{state.drafts.map(draft => {
-    const lab = labs.find(item => item.slug === draft.lab);
-    return lab && <article key={lab.slug}>
-      <div>
-        <h2>{lab.title}</h2>
-        <p>Last saved <time dateTime={draft.updated_at}>{savedDate.format(new Date(draft.updated_at))}</time></p>
+/** The most recent draft as a large panel, or the first lab when there are no drafts yet. */
+export function ResumeLab({ firstLab }: { firstLab: Lab }) {
+  return <WithDrafts>{drafts => {
+    const latest = drafts[0];
+    const lab = latest?.lab ?? firstLab;
+    return <section className="resume-panel" aria-labelledby="resume-heading">
+      <div className="resume-body">
+        <span className="ui-eyebrow">{latest ? <>Continue · saved <SavedOn date={latest.updatedAt} /></> : 'Start here'}</span>
+        <Heading size="large" as="h2" id="resume-heading">{lab.title}</Heading>
+        <p>{lab.topics.join(', ')}</p>
+        <div className="resume-facts">
+          <span>{lab.track}</span>
+          <Difficulty level={lab.difficulty} />
+          {drafts.length > 1 && <span>{drafts.length - 1} more {drafts.length === 2 ? 'draft' : 'drafts'} in <Link href="/my-labs">My labs</Link></span>}
+        </div>
+        <LinkButton appearance="primary" href={`/labs/${lab.slug}`} iconAfter={<ArrowRight size={16} aria-hidden />}>{latest ? 'Resume lab' : 'Start lab'}</LinkButton>
       </div>
-      <LinkButton href={`/labs/${lab.slug}`}>Resume lab</LinkButton>
-    </article>;
-  })}</div>;
+      <div className="resume-paper" aria-hidden />
+    </section>;
+  }}</WithDrafts>;
 }

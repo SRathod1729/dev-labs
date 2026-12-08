@@ -7,9 +7,9 @@ import { Heading } from './heading';
 export type ModalWidth = 'small' | 'medium' | 'large' | 'x-large';
 
 /**
- * Atlassian-style modal dialog on a native `<dialog>`: focus stays inside, Escape and
+ * Modal dialog on a native `<dialog>`: focus stays inside, Escape and
  * the blanket close it, and focus returns to the trigger. Render it only while open.
- * `appearance` adds the ADS warning or danger icon to the title.
+ * `appearance` adds a warning or danger icon to the title.
  */
 export function Modal({ title, appearance, width = 'medium', onClose, actions, children }: {
   title: string;

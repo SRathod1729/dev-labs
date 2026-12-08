@@ -1,4 +1,5 @@
 import { clerkConfigured } from '../../auth-config';
+import { Heading } from '../../components';
 import { AuthSetup, SiteHeader } from '../site-header';
 import { SavedLabs } from './saved-labs';
 
@@ -9,9 +10,13 @@ export default function MyLabs() {
 
   return <>
     <SiteHeader active="my-labs" />
-    <main className="home catalog">
-      <h1>My labs</h1>
-      <p>Pick up where you left off.</p>
+    <main className="home dashboard">
+      <header className="page-header">
+        <div>
+          <Heading size="xlarge" as="h1">My labs</Heading>
+          <p>Every lab you have saved, newest first.</p>
+        </div>
+      </header>
       <SavedLabs />
     </main>
   </>;

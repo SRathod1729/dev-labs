@@ -3,7 +3,7 @@
 import { Search } from 'lucide-react';
 import { labs, plannedLabs } from '@dev-labs/shared/labs';
 import { useState } from 'react';
-import { LinkButton, Lozenge, Select, Tabs, TextField } from '../components';
+import { Difficulty, LinkButton, Lozenge, Select, Tabs, TextField } from '../components';
 
 const tracks = ['All labs', 'System design', 'Low-level design'];
 const difficulties = ['Easy', 'Medium', 'Hard'].map(value => ({ label: value, value }));
@@ -11,7 +11,6 @@ const rows = [
   ...labs.map(lab => ({ ...lab, href: `/labs/${lab.slug}` as string | undefined })),
   ...plannedLabs.map(lab => ({ ...lab, href: undefined })),
 ];
-const difficultyAppearance = { Easy: 'success', Medium: 'moved', Hard: 'removed' } as const;
 
 export function LabBrowser() {
   const [track, setTrack] = useState(0);
@@ -36,7 +35,7 @@ export function LabBrowser() {
       <tbody>{visible.map(row => <tr key={row.title}>
         <td><strong>{row.title}</strong></td>
         <td>{row.track}</td>
-        <td><Lozenge appearance={difficultyAppearance[row.difficulty]}>{row.difficulty}</Lozenge></td>
+        <td><Difficulty level={row.difficulty} /></td>
         <td className="topics">{row.topics.join(', ')}</td>
         <td>{row.href ? <Lozenge appearance="inprogress">Available</Lozenge> : <Lozenge>Coming soon</Lozenge>}</td>
         <td>{row.href && <LinkButton appearance="subtle" href={row.href}>Open</LinkButton>}</td>

@@ -1,0 +1,136 @@
+/*
+ * Dev Labs design tokens (Workbench).
+ * Every color, radius, shadow, and font in the app comes from a --dl-* token defined here.
+ * Light values sit on :root; dark values on [data-color-mode="dark"].
+ */
+:root {
+  /* Type */
+  --dl-font-ui: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --dl-font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --dl-text-body: 400 14px/20px var(--dl-font-ui);
+  --dl-text-body-small: 400 12px/16px var(--dl-font-ui);
+  --dl-text-body-large: 400 16px/24px var(--dl-font-ui);
+  --dl-text-label: 500 11px/16px var(--dl-font-mono);
+  --dl-text-heading-xxlarge: 600 32px/36px var(--dl-font-ui);
+  --dl-text-heading-xlarge: 600 28px/32px var(--dl-font-ui);
+  --dl-text-heading-large: 600 22px/28px var(--dl-font-ui);
+  --dl-text-heading-medium: 600 18px/24px var(--dl-font-ui);
+  --dl-text-heading-small: 600 15px/20px var(--dl-font-ui);
+  --dl-text-heading-xsmall: 600 14px/20px var(--dl-font-ui);
+  --dl-text-heading-xxsmall: 600 12px/16px var(--dl-font-ui);
+  --dl-tracking-heading: -.01em;
+
+  /* Shape */
+  --dl-radius-small: 4px;
+  --dl-radius-medium: 6px;
+  --dl-radius-large: 10px;
+
+  /* Surfaces */
+  --dl-color-canvas: #f5f4ef;
+  --dl-color-surface: #fffefa;
+  --dl-color-surface-sunken: #efede6;
+  --dl-color-overlay: #fffefa;
+  --dl-color-blanket: #1d1c1a66;
+
+  /* Text and lines */
+  --dl-color-ink: #1d1c1a;
+  --dl-color-ink-muted: #6b675f;
+  --dl-color-ink-subtle: #8a867d;
+  --dl-color-ink-inverse: #fffefa;
+  --dl-color-ink-disabled: #1d1c1a4d;
+  --dl-color-line: #e3e0d6;
+  --dl-color-line-strong: #c9c5b9;
+  --dl-color-focus: #14b8a6;
+
+  /* Neutral fills (quiet buttons, hovers) */
+  --dl-color-neutral: #1d1c1a0d;
+  --dl-color-neutral-hover: #1d1c1a17;
+  --dl-color-neutral-pressed: #1d1c1a24;
+  --dl-color-disabled: #1d1c1a08;
+
+  /* Primary actions are ink; the teal accent marks selection, links, and progress */
+  --dl-color-primary: #1d1c1a;
+  --dl-color-primary-hover: #3a3833;
+  --dl-color-primary-pressed: #000;
+  --dl-color-accent: #0f766e;
+  --dl-color-accent-hover: #0b5f58;
+  --dl-color-accent-soft: #e2f0ed;
+  --dl-color-accent-soft-hover: #cfe6e1;
+
+  /* Status */
+  --dl-color-success: #2f7d32;
+  --dl-color-success-soft: #e7f2e3;
+  --dl-color-warning: #a15c00;
+  --dl-color-warning-soft: #fbf0dc;
+  --dl-color-danger: #b4321f;
+  --dl-color-danger-hover: #962817;
+  --dl-color-danger-soft: #f9e6e2;
+  --dl-color-info: #0f766e;
+  --dl-color-info-soft: #e2f0ed;
+
+  /* Elevation */
+  --dl-shadow-raised: 0 1px 2px #1d1c1a14;
+  --dl-shadow-overlay: 0 12px 32px #1d1c1a29, 0 0 0 1px #1d1c1a14;
+}
+
+[data-color-mode="dark"] {
+  --dl-color-canvas: #141412;
+  --dl-color-surface: #1c1c19;
+  --dl-color-surface-sunken: #10100e;
+  --dl-color-overlay: #22221f;
+  --dl-color-blanket: #000000a6;
+
+  --dl-color-ink: #ecebe6;
+  --dl-color-ink-muted: #a29e94;
+  --dl-color-ink-subtle: #7d7a71;
+  --dl-color-ink-inverse: #141412;
+  --dl-color-ink-disabled: #ecebe64d;
+  --dl-color-line: #2e2d29;
+  --dl-color-line-strong: #45433d;
+  --dl-color-focus: #2dd4bf;
+
+  --dl-color-neutral: #ecebe60f;
+  --dl-color-neutral-hover: #ecebe61c;
+  --dl-color-neutral-pressed: #ecebe629;
+  --dl-color-disabled: #ecebe60a;
+
+  --dl-color-primary: #ecebe6;
+  --dl-color-primary-hover: #ffffff;
+  --dl-color-primary-pressed: #d4d2cb;
+  --dl-color-accent: #2dd4bf;
+  --dl-color-accent-hover: #5eead4;
+  --dl-color-accent-soft: #2dd4bf1f;
+  --dl-color-accent-soft-hover: #2dd4bf33;
+
+  --dl-color-success: #6fcf73;
+  --dl-color-success-soft: #6fcf731f;
+  --dl-color-warning: #f0b34a;
+  --dl-color-warning-soft: #f0b34a1f;
+  --dl-color-danger: #f07a66;
+  --dl-color-danger-hover: #f49a8a;
+  --dl-color-danger-soft: #f07a661f;
+  --dl-color-info: #2dd4bf;
+  --dl-color-info-soft: #2dd4bf1f;
+
+  --dl-shadow-raised: 0 1px 2px #00000066;
+  --dl-shadow-overlay: 0 12px 32px #000000a6, 0 0 0 1px #ecebe61a;
+}
+
+[data-color-mode="light"] { color-scheme: light; }
+[data-color-mode="dark"] { color-scheme: dark; }
+
+/* Base */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; font-family: var(--dl-font-ui); }
+body { margin: 0; min-height: 100%; color: var(--dl-color-ink); background: var(--dl-color-canvas); font: var(--dl-text-body); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4, h5, h6 { margin: 0; color: var(--dl-color-ink); letter-spacing: var(--dl-tracking-heading); }
+h1 { font: var(--dl-text-heading-xlarge); }
+h2 { font: var(--dl-text-heading-large); }
+h3 { font: var(--dl-text-heading-medium); }
+h4 { font: var(--dl-text-heading-small); }
+h5, h6 { font: var(--dl-text-heading-xsmall); }
+p { margin: 0 0 12px; }
+ul, ol { margin: 0; }
+img, svg { vertical-align: middle; }
+table { border-collapse: collapse; }
+code, kbd, pre, samp { font-family: var(--dl-font-mono); font-size: .929em; }

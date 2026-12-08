@@ -2,11 +2,9 @@ import { ClerkProvider } from '@clerk/nextjs';
 import { clerkConfigured } from '../auth-config';
 import type { Metadata } from 'next';
 import { initializeTheme } from './theme';
-import '@atlaskit/css-reset/dist/bundle.css';
-import './css/global.css';
-import '@fontsource-variable/bricolage-grotesque';
-import '@fontsource/ibm-plex-mono/latin-400.css';
-import './css/typography.css';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import './css/tokens.css';
 import '../components/components.css';
 import '@excalidraw/excalidraw/index.css';
 import './css/styles.css';
@@ -17,20 +15,20 @@ export const metadata: Metadata = {
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <html lang="en" data-color-mode="light" data-theme="light:light dark:dark spacing:spacing shape:shape" suppressHydrationWarning>
+  return <html lang="en" data-color-mode="light" suppressHydrationWarning>
     <head><script dangerouslySetInnerHTML={{ __html: initializeTheme }} /></head>
     <body>
       {clerkConfigured() ? <ClerkProvider
         appearance={{
           variables: {
-            fontFamily: 'var(--font-dev-labs)',
+            fontFamily: 'var(--dl-font-ui)',
             colorBackground: 'var(--raised)',
             colorForeground: 'var(--ink)',
             colorMutedForeground: 'var(--muted)',
             colorInput: 'var(--raised)',
             colorInputForeground: 'var(--ink)',
-            colorPrimary: 'var(--brand)',
-            colorPrimaryForeground: 'var(--ds-text-inverse)',
+            colorPrimary: 'var(--primary)',
+            colorPrimaryForeground: 'var(--dl-color-ink-inverse)',
           },
         }}
         signInUrl="/sign-in"

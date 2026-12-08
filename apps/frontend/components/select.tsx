@@ -3,7 +3,7 @@ import type { SelectHTMLAttributes } from 'react';
 
 export type SelectOption = { label: string; value: string };
 
-/** Native select styled as an Atlassian field. A null `value` shows the placeholder. */
+/** Native select styled as a Dev Labs field. A null `value` shows the placeholder. */
 export function Select({ options, value, onChange, placeholder, isCompact, className, ...select }: {
   options: SelectOption[];
   value: string | null;

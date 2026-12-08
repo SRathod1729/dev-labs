@@ -3,7 +3,7 @@
 import type { Lab } from '@dev-labs/shared/labs';
 import { ArrowRight, Search } from 'lucide-react';
 import { useState } from 'react';
-import { Button, Heading, LinkButton, Lozenge, Select, TextField } from '../../../components';
+import { Button, Difficulty, Heading, LinkButton, Select, TextField } from '../../../components';
 
 type ModuleSummary = {
   id: string;
@@ -49,8 +49,8 @@ export function LldBrowser({ modules }: { modules: ModuleSummary[] }) {
             <table className="lld-exercise-table" aria-labelledby={`${module.id}-title`}>
               <thead><tr><th scope="col">Exercise</th><th scope="col">Difficulty</th><th scope="col"><span className="sr-only">Open exercise</span></th></tr></thead>
               <tbody>{module.lessons.map(lab => <tr key={lab.slug}>
-                <th scope="row"><span>{lab.title}</span><p>{lab.intro}</p><span className="lld-mobile-difficulty"><Lozenge appearance={difficultyAppearance[lab.difficulty]}>{lab.difficulty}</Lozenge></span></th>
-                <td><Lozenge appearance={difficultyAppearance[lab.difficulty]}>{lab.difficulty}</Lozenge></td>
+                <th scope="row"><span>{lab.title}</span><p>{lab.intro}</p><span className="lld-mobile-difficulty"><Difficulty level={lab.difficulty} /></span></th>
+                <td><Difficulty level={lab.difficulty} /></td>
                 <td><LinkButton appearance="subtle" spacing="compact" href={`/labs/${lab.slug}`} iconAfter={<ArrowRight size={16} aria-hidden />}>Open<span className="sr-only"> {lab.title}</span></LinkButton></td>
               </tr>)}</tbody>
             </table>

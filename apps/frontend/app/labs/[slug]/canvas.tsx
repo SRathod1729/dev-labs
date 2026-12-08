@@ -87,7 +87,7 @@ export async function insertComponent(api: ExcalidrawImperativeAPI, component: A
       { type: 'image', x: x + (width - iconSize) / 2, y, width: iconSize, height: iconSize,
         fileId: iconId, status: 'saved', scale: [1, 1], groupIds },
       { type: 'text', x, y: y + iconSize + 9, text: component.name, fontSize: 16,
-        strokeColor: '#172b4d', fontFamily: 6, groupIds },
+        strokeColor: '#1d1c1a', fontFamily: 6, groupIds },
     ]);
 
   const placedLabel = component.boundary ? label : { ...label, x: x + (width - label.width) / 2 };

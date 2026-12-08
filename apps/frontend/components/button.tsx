@@ -22,7 +22,7 @@ function Content({ iconBefore, iconAfter, children }: Shared) {
   return <>{iconBefore}{children !== undefined && <span>{children}</span>}{iconAfter}</>;
 }
 
-/** Atlassian-style button. Use `LinkButton` when the action navigates. */
+/** Button. Use `LinkButton` when the action navigates. */
 export function Button({ appearance, spacing, iconBefore, iconAfter, isSelected, shouldFitContainer, isDisabled, className, children, type = 'button', ...rest }:
   Shared & { isDisabled?: boolean } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'disabled'>) {
   return <button {...rest} type={type} disabled={isDisabled} aria-pressed={isSelected}
