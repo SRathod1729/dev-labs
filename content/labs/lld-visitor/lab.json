@@ -1,0 +1,25 @@
+{
+  "title": "Visitor",
+  "track": "Low-level design",
+  "difficulty": "Hard",
+  "topics": [
+    "Visitor"
+  ],
+  "intro": "A floor-plan model has doors, windows, and walls. The app needs to estimate material costs.",
+  "requirements": [
+    "Keep cost calculation in a visitor with one operation per element type.",
+    "Walk a plan with mixed element types and trace which visitor operation each element dispatches."
+  ],
+  "scale": [],
+  "questions": [
+    "How does the cost of adding a new element type compare with adding a new operation?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface PlanVisitor { visitDoor(width: number): void; visitWindow(area: number): void; visitWall(length: number): void }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

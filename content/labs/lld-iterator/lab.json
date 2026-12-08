@@ -1,0 +1,25 @@
+{
+  "title": "Iterator",
+  "track": "Low-level design",
+  "difficulty": "Medium",
+  "topics": [
+    "Iterator"
+  ],
+  "intro": "An archive browser walks entries stored across several pages.",
+  "requirements": [
+    "Expose an iterator that yields entries without requiring callers to know page boundaries.",
+    "Iterate across an empty page between two populated pages and verify iteration terminates."
+  ],
+  "scale": [],
+  "questions": [
+    "Should an iterator see changes made to the archive after iteration begins?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface ArchiveEntry { readonly id: string }\nexport type ArchivePage = readonly ArchiveEntry[];\n\n// Implement the exercise and add an example call.\n"
+  }
+}

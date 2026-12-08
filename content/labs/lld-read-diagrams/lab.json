@@ -1,0 +1,25 @@
+{
+  "title": "Read class and sequence diagrams",
+  "track": "Low-level design",
+  "difficulty": "Easy",
+  "topics": [
+    "Read class and sequence diagrams"
+  ],
+  "intro": "Model a neighborhood library checkout where a member borrows a physical copy of a book.",
+  "requirements": [
+    "Draw Member, BookCopy, and Loan. Show which object owns a loan and the multiplicity on both ends.",
+    "Draw a checkout sequence with an availability check, a loan creation, and a rejection path."
+  ],
+  "scale": [],
+  "questions": [
+    "What difference does the class diagram reveal between a book title and a borrowable copy?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface Checkout { borrow(memberId: string, copyId: string): Loan }\n\nexport interface Loan { readonly copyId: string }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

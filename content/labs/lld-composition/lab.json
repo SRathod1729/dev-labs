@@ -1,0 +1,25 @@
+{
+  "title": "Composition over inheritance",
+  "track": "Low-level design",
+  "difficulty": "Medium",
+  "topics": [
+    "Composition over inheritance"
+  ],
+  "intro": "An aquarium controller combines a heater, timer, and alarm in different configurations.",
+  "requirements": [
+    "Compose optional capabilities behind small contracts instead of creating a subclass for every combination.",
+    "Trace one timer event with an alarm connected and one with no alarm."
+  ],
+  "scale": [],
+  "questions": [
+    "Which object should decide whether a capability is present?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface Alarm { ring(): void }\nexport interface Heater { enable(): void }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

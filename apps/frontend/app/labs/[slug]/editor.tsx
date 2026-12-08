@@ -126,16 +126,21 @@ const shortcuts: Record<string, string> = {
   'redo': `${mod}Y`,
 };
 
-export default function Editor({ file, language, value, onChange, onReady }: {
+export default function Editor({ file, language, value, onChange, onReady, onRun }: {
   file: string;
   language: string;
   value: string;
   onChange: (value: string) => void;
   onReady?: (editor: CodeEditor | null) => void;
+  /** Ctrl+Enter (Cmd+Enter on Mac) runs the code. */
+  onRun?: () => void;
 }) {
   const mode = useTheme();
   const monacoRef = useRef<Monaco | null>(null);
   const editorRef = useRef<CodeEditor | null>(null);
+  // Monaco keeps the first handler it is given, so it calls through a ref to the latest one.
+  const runRef = useRef(onRun);
+  useEffect(() => { runRef.current = onRun; }, [onRun]);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const closeMenu = useCallback(() => setMenu(null), []);
   const [formatError, setFormatError] = useState('');
@@ -187,6 +192,7 @@ export default function Editor({ file, language, value, onChange, onReady }: {
     editorRef.current = editor;
     editor.addCommand(monaco.KeyCode.F1, openCommands);
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.KeyP, openCommands);
+    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => runRef.current?.());
     onReady?.(editor);
     // Monaco measures glyphs once; measure again after Geist Mono finishes loading.
     void document.fonts.ready.then(() => monacoRef.current?.editor.remeasureFonts());

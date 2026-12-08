@@ -1,0 +1,25 @@
+{
+  "title": "Inheritance",
+  "track": "Low-level design",
+  "difficulty": "Easy",
+  "topics": [
+    "Inheritance"
+  ],
+  "intro": "A drawing tool supports labeled circles and rectangles that share an identity and translation behavior.",
+  "requirements": [
+    "Use a base Shape for shared state and define area in each concrete shape.",
+    "Move a circle and a rectangle through a common interface, then read their areas."
+  ],
+  "scale": [],
+  "questions": [
+    "Which operation would make a shape subtype difficult to substitute for another?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export abstract class Shape {\n  constructor(readonly label: string) {}\n  abstract area(): number;\n}\n\n// Implement the exercise and add an example call.\n"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "title": "Abstract Factory",
+  "track": "Low-level design",
+  "difficulty": "Medium",
+  "topics": [
+    "Abstract Factory"
+  ],
+  "intro": "A survey tool produces matching question and result renderers for plain text and HTML.",
+  "requirements": [
+    "Create a factory contract that returns a matching family of renderers.",
+    "Render one question and one result with both factories without mixing representations."
+  ],
+  "scale": [],
+  "questions": [
+    "How does the calling code avoid asking about the concrete output format?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface SurveyRenderer { render(text: string): string }\nexport interface SurveyFactory { question(): SurveyRenderer; result(): SurveyRenderer }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

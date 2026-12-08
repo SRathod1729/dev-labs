@@ -1,0 +1,25 @@
+{
+  "title": "Cohesion and coupling",
+  "track": "Low-level design",
+  "difficulty": "Easy",
+  "topics": [
+    "Cohesion and coupling"
+  ],
+  "intro": "A music festival app bundles gate check-in, billing, and volunteer scheduling into one service.",
+  "requirements": [
+    "Group gate check-in operations around a ticket status contract and remove unrelated dependencies.",
+    "Change a volunteer shift and show that the check-in path remains untouched."
+  ],
+  "scale": [],
+  "questions": [
+    "What coupling is intentional between ticket validity and entry approval?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface TicketReader { valid(ticketId: string): boolean }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

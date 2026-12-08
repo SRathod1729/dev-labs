@@ -1,0 +1,25 @@
+{
+  "title": "Open/closed principle",
+  "track": "Low-level design",
+  "difficulty": "Medium",
+  "topics": [
+    "Open/closed principle"
+  ],
+  "intro": "A courier quote changes as the business adds delivery surcharges.",
+  "requirements": [
+    "Compose a quote from registered surcharge rules. Add a weekend rule without editing the calculator.",
+    "Calculate a quote with zero rules and another with two independently applied rules."
+  ],
+  "scale": [],
+  "questions": [
+    "When might the cost of an extension point outweigh the benefit?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface SurchargeRule { centsFor(request: { distanceKm: number; weekend: boolean }): number }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

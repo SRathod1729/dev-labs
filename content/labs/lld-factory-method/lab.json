@@ -1,0 +1,25 @@
+{
+  "title": "Factory Method",
+  "track": "Low-level design",
+  "difficulty": "Medium",
+  "topics": [
+    "Factory Method"
+  ],
+  "intro": "A meal-packing workflow prints labels differently for store pickup and delivery.",
+  "requirements": [
+    "Put shared packing steps in one workflow and give each workflow variant a factory method for its label printer.",
+    "Run both workflows and show that the common steps stay in the same order."
+  ],
+  "scale": [],
+  "questions": [
+    "What creation decision belongs to the variant rather than the shared workflow?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface LabelPrinter { print(orderId: string): string }\nexport abstract class PackingWorkflow { protected abstract createPrinter(): LabelPrinter }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

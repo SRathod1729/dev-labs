@@ -1,0 +1,25 @@
+{
+  "title": "Strategy",
+  "track": "Low-level design",
+  "difficulty": "Easy",
+  "topics": [
+    "Strategy"
+  ],
+  "intro": "A route planner lets a cyclist choose between a short route and a low-hill route.",
+  "requirements": [
+    "Define a route-ranking strategy and inject it into a planner.",
+    "Rank the same candidate routes using both strategies and compare the top choice."
+  ],
+  "scale": [],
+  "questions": [
+    "What common inputs must each strategy receive to make its decision?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface Route { distanceKm: number; climbM: number }\nexport interface RouteStrategy { score(route: Route): number }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

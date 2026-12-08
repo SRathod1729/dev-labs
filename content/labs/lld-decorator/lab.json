@@ -1,0 +1,25 @@
+{
+  "title": "Decorator",
+  "track": "Low-level design",
+  "difficulty": "Medium",
+  "topics": [
+    "Decorator"
+  ],
+  "intro": "A reading queue adds optional logging and caching around an article reader.",
+  "requirements": [
+    "Wrap a reader using its own interface so the wrappers can be composed.",
+    "Read the same article twice with both wrapper orders and compare the logs."
+  ],
+  "scale": [],
+  "questions": [
+    "Why might the order of wrappers affect observable behavior?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface ArticleReader { get(id: string): string | undefined }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

@@ -1,5 +1,5 @@
 import { auth } from '@clerk/nextjs/server';
-import { lldLabs, lldModules, plannedLabs, urlShortener } from '@dev-labs/shared/labs';
+import { getCatalog } from '@dev-labs/shared/content';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { clerkConfigured } from '../auth-config';
@@ -8,7 +8,6 @@ import { Difficulty, Heading, LinkButton, Lozenge } from '../components';
 import { RedirectPreview } from './redirect-preview';
 import { SiteHeader } from './site-header';
 
-const labHref = `/labs/${urlShortener.slug}`;
 
 const deliverables = [
   { title: 'Map the request', description: 'Draw the path from the client to storage. Show where the system caches a result and what happens when it misses.' },
@@ -18,6 +17,10 @@ const deliverables = [
 
 export default async function Home() {
   if (clerkConfigured() && (await auth()).userId) redirect('/dashboard');
+  const { systemLabs, lldLabs, lldModules, plannedLabs, findLab } = getCatalog();
+  // The interactive example on this page is about the URL shortener.
+  const urlShortener = findLab('url-shortener') ?? systemLabs[0];
+  const labHref = `/labs/${urlShortener.slug}`;
   return <>
     <SiteHeader />
     <main className="practice-home">
@@ -62,12 +65,12 @@ export default async function Home() {
           <Link href="/labs">Lab catalog</Link>
         </div>
         <div className="row-list">
-          <Link className="row" href={labHref}>
-            <span className="row-title">{urlShortener.title}<small>{urlShortener.topics.join(', ')}</small></span>
-            <span className="row-meta">{urlShortener.track}</span>
-            <Difficulty level={urlShortener.difficulty} />
+          {systemLabs.map(lab => <Link className="row" key={lab.slug} href={`/labs/${lab.slug}`}>
+            <span className="row-title">{lab.title}<small>{lab.topics.join(', ')}</small></span>
+            <span className="row-meta">{lab.track}</span>
+            <Difficulty level={lab.difficulty} />
             <span className="row-action">Open <ArrowRight size={16} aria-hidden /></span>
-          </Link>
+          </Link>)}
           <Link className="row" href="/labs/lld">
             <span className="row-title">Low-level design<small>{lldModules.length} modules, from your first class to machine coding</small></span>
             <span className="row-meta">{lldLabs.length} exercises</span>

@@ -1,17 +1,17 @@
 import type { Metadata } from 'next';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { lldLabs, lldModules } from '@dev-labs/shared/labs';
+import { getCatalog } from '@dev-labs/shared/content';
 import { Heading, LinkButton } from '../../../components';
 import { SiteHeader } from '../../site-header';
 import { LldBrowser } from './lld-browser';
 
 export const metadata: Metadata = { title: 'Low-level design labs' };
 
-const modules = lldModules.map(({ id, title, lessons }) => ({
-  id, title, lessons: lessons.map(({ slug, title, difficulty, intro }) => ({ slug, title, difficulty, intro })),
-}));
-
 export default function LldCatalog() {
+  const { lldLabs, lldModules } = getCatalog();
+  const modules = lldModules.map(({ id, title, lessons }) => ({
+    id, title, lessons: lessons.map(({ slug, title, difficulty, intro }) => ({ slug, title, difficulty, intro })),
+  }));
   return <>
     <SiteHeader active="lld" />
     <main className="home learning-catalog lld-catalog">

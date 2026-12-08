@@ -1,0 +1,25 @@
+{
+  "title": "Polymorphism",
+  "track": "Low-level design",
+  "difficulty": "Easy",
+  "topics": [
+    "Polymorphism"
+  ],
+  "intro": "A document scanner accepts several output formats with different encoding rules.",
+  "requirements": [
+    "Define an Encoder contract and implement two encoders. Keep the scan workflow free of type checks.",
+    "Encode the same title through both implementations using one workflow."
+  ],
+  "scale": [],
+  "questions": [
+    "How would you add a third encoder without changing the scan workflow?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface Encoder {\n  encode(text: string): Uint8Array;\n}\n\n// Implement the exercise and add an example call.\n"
+  }
+}

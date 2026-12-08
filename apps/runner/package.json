@@ -1,0 +1,13 @@
+{
+  "name": "dev-labs-runner",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "images": "docker build -t dev-labs/typescript:1 images/typescript && docker build -t dev-labs/go:1 images/go && docker build -t dev-labs/probe:1 probe",
+    "test:security": "node test/security.ts"
+  },
+  "dependencies": {
+    "@dev-labs/shared": "0.0.0",
+    "@prisma/client": "6.19.3"
+  }
+}

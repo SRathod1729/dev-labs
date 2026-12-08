@@ -3,10 +3,42 @@
 Interview practice labs: a brief, an Excalidraw architecture canvas, and a TypeScript editor per exercise.
 
 - `apps/frontend` — Next.js app. Read `apps/frontend/AGENTS.md` before changing Next.js code; this Next.js version differs from older docs.
-- `apps/backend` — draft API (Prisma).
-- `packages/shared/labs.ts` — lab content and catalog data, shared by both apps. New labs and planned labs go here.
+- `apps/backend` — draft and run API (Prisma).
+- `apps/runner` — runs learner code in Docker. The only process with Docker access; it takes jobs from the `code_runs` table, never from HTTP.
+- `content/` — every lab as data. See "Lab content" below.
+- `packages/shared` — `labs.ts` has client-safe types and helpers; `content.ts` loads `content/` on the server (backend, runner, and Next.js server components only).
 
 Run `npm run typecheck` from the repo root before finishing any change.
+
+## Lab content
+
+Labs are data, not code. Add or change a lab by editing `content/`; platform code should not need to change.
+
+- `content/catalog.json` lists the system design labs, the LLD modules and their labs (in order), and planned labs shown as coming soon.
+- `content/labs/<slug>/lab.json` is one lab. A program lab has `starter` (TypeScript files); a service lab has `service` (endpoints, sample requests, load mix, targets). Field reference: the schemas in `packages/shared/content.ts`.
+- `content/labs/<slug>/hidden-tests.json` holds a service lab's hidden tests. Only the runner reads it.
+- `content/starters/` holds the starter templates and `manifest.json` (file name and comment style per language). Service templates repeat each `@each-route` block once per endpoint, so new labs get starters without writing any. Templates use only each language's standard library, since runs have no internet.
+- Content is checked against the schemas when a process starts; a bad file stops it with the file and field named. Restart `npm run dev` after editing content.
+- Never import `@dev-labs/shared/content` from a client component. Pass the data a client component needs as props from a server component.
+
+## Code runner security
+
+Learner code is untrusted. Keep every layer when changing the run path:
+
+- The API (`apps/backend/src/runs`) requires a session, accepts only the language's starter file names (no other paths), caps sizes (100 KB per file, 200 KB total, 64 KB stdin), and rate-limits per owner (1 active run, 10 a minute) under an advisory lock.
+- Only `apps/runner` talks to Docker. Never give the API or frontend Docker access, and never pass host environment variables or secrets into a container.
+- Containers start from `dockerArgs` in `apps/runner/src/sandbox.ts`: no network, read-only root, tmpfs work space, memory/CPU/PID/file limits, user nobody, all capabilities dropped, no-new-privileges. Do not remove a flag; add new limits to `limits`.
+- Spawn `docker` with an argument array, never a shell string. Learner input must never become part of a command.
+- Show program output as text only; never render it as HTML.
+- After any change to the runner, run `npm run test:security` (needs Docker and the images: `npm run images -w apps/runner`, plus the base images it pulls). All checks must pass.
+- Production: run the runner on its own host with no secrets, and set `RUNNER_DOCKER_RUNTIME=runsc` (gVisor).
+
+### Service labs
+
+A lab with a `service` spec (`packages/shared/lab.ts`) is built as a running HTTP service, not a program. The runner starts it with the same hardening, then tests it with the probe (`apps/runner/probe`, a static Go binary) in a separate container that joins only the service's loopback network (`--network container:<service>`). Keep it that way: never run the probe inside the learner's container, where their code could read hidden tests or change results.
+
+- Sample requests, the load test, and targets live in the lab's `service` spec and are public. Hidden tests live only in `hidden-tests.json`, which only the runner reads; never put them in `lab.json`, which reaches the browser. Hidden results return only their name and verdict.
+- A new service lab needs `lab.json` and `hidden-tests.json`. If it needs a check the probe does not support yet (`ServiceRequest` in `packages/shared/lab.ts`), add it to the probe and the schema together. `npm run test:security` must still pass.
 
 ## UI rules
 
@@ -46,6 +78,6 @@ Dev Labs has its own design system, **Workbench**: a quiet developer-tool look (
 ### Tone and content
 
 - Write copy in sentence case, plain and specific, with no marketing language or exclamation marks.
-- Use real data from `packages/shared/labs.ts` and the user's saved drafts. No invented statistics, testimonials, progress, or user counts.
+- Use real data from `content/` and the user's saved drafts. No invented statistics, testimonials, progress, or user counts.
 - Avoid the generic generated-site look: no gradients, glows, rows of icon cards, or decorative code snippets.
 - The landing page is built from the same parts as the app: an eyebrow and headline, the interactive example from an available lab inside a panel, numbered steps (01, 02, 03), and lab rows. Keep the example usable with a keyboard and at phone widths.

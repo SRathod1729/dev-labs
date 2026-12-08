@@ -1,0 +1,25 @@
+{
+  "title": "Mediator",
+  "track": "Low-level design",
+  "difficulty": "Medium",
+  "topics": [
+    "Mediator"
+  ],
+  "intro": "A meeting room coordinates a projector, lighting, and a video-call display.",
+  "requirements": [
+    "Route device events through a room coordinator rather than direct calls between devices.",
+    "Trace entering presentation mode and returning to the previous setup."
+  ],
+  "scale": [],
+  "questions": [
+    "How can the coordinator stay focused as the number of devices grows?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export type RoomEvent = \"presentation-started\" | \"presentation-ended\";\nexport interface RoomMediator { notify(event: RoomEvent): void }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

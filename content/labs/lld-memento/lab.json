@@ -1,0 +1,25 @@
+{
+  "title": "Memento",
+  "track": "Low-level design",
+  "difficulty": "Medium",
+  "topics": [
+    "Memento"
+  ],
+  "intro": "A color palette editor lets designers restore earlier versions.",
+  "requirements": [
+    "Capture immutable snapshots without leaking mutable palette internals.",
+    "Save, edit, restore, and verify that later edits do not mutate the saved snapshot."
+  ],
+  "scale": [],
+  "questions": [
+    "What can be omitted from the snapshot because it can be recomputed?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface PaletteSnapshot { readonly colors: readonly string[] }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

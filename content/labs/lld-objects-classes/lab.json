@@ -1,0 +1,25 @@
+{
+  "title": "Objects and classes",
+  "track": "Low-level design",
+  "difficulty": "Easy",
+  "topics": [
+    "Objects and classes"
+  ],
+  "intro": "A study app tracks the state of each flashcard independently.",
+  "requirements": [
+    "Give each Flashcard its own prompt, answer, and review count. Keep the scheduling rule on a separate type.",
+    "Create two cards and review one twice. Show the second card stays unchanged."
+  ],
+  "scale": [],
+  "questions": [
+    "Which values belong to the individual instance and which rule can be shared?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export class Flashcard {\n  constructor(readonly prompt: string, readonly answer: string) {}\n}\n\n// Implement the exercise and add an example call.\n"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "title": "Abstract class versus interface",
+  "track": "Low-level design",
+  "difficulty": "Easy",
+  "topics": [
+    "Abstract class versus interface"
+  ],
+  "intro": "A data importer reads CSV and JSON. An unrelated backup job also supports progress reporting.",
+  "requirements": [
+    "Use a shared base importer for the import workflow and a separate capability interface for progress.",
+    "Show both the importer and backup being read by the same progress display."
+  ],
+  "scale": [],
+  "questions": [
+    "Which part of the design needs shared implementation, and which part only needs a contract?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface ProgressSource { progress(): number }\nexport abstract class Importer { abstract parse(input: string): unknown[] }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "title": "Dependency inversion principle",
+  "track": "Low-level design",
+  "difficulty": "Medium",
+  "topics": [
+    "Dependency inversion principle"
+  ],
+  "intro": "A reservation use case currently creates its own database client and clock.",
+  "requirements": [
+    "Inject a ReservationStore and Clock that express what the reservation use case needs.",
+    "Check a reservation expiry using a fixed clock and an in-memory store."
+  ],
+  "scale": [],
+  "questions": [
+    "Which layer owns the interfaces, and why?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface Clock { now(): Date }\nexport interface ReservationStore { exists(id: string): boolean }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

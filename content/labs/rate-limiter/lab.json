@@ -1,0 +1,51 @@
+{
+  "title": "Design a rate limiter",
+  "track": "System design",
+  "difficulty": "Medium",
+  "topics": ["Fixed window", "Per-client limits", "Retry-After"],
+  "intro": "Protect an API from overload by limiting how many requests each client can make. Clients that go over the limit get a clear answer telling them when to try again.",
+  "requirements": [
+    "Allow each client at most 5 requests in each one-second window.",
+    "Identify the client by the X-Client-Id header, and reject requests that have none.",
+    "Tell limited clients how long to wait, and keep each client's limit separate."
+  ],
+  "scale": ["10,000 active clients", "Bursts of hundreds of requests a second from one client", "Limits checked on every request"],
+  "questions": [
+    "How does a fixed window behave at its edges, and when would you choose a sliding window or a token bucket?",
+    "Where would the counters live if the API ran on many servers?",
+    "What should happen to requests when the counter store is unavailable?"
+  ],
+  "review": [
+    "I drew where the limiter sits in the request path.",
+    "I chose a limiting algorithm and explained its trade-offs.",
+    "I described how the limits work across many servers."
+  ],
+  "service": {
+    "port": 8080,
+    "endpoints": [
+      { "method": "GET", "path": "/api/resource", "description": "Serve the request for the client in X-Client-Id, with {\"remaining\": n} requests left in this second.", "statuses": "200" },
+      { "method": "GET", "path": "/api/resource", "description": "Client is over 5 requests in the current second. Send Retry-After: 1.", "statuses": "429" },
+      { "method": "GET", "path": "/api/resource", "description": "No X-Client-Id header.", "statuses": "400" }
+    ],
+    "samples": [
+      { "name": "First request in a second", "method": "GET", "path": "/api/resource", "time": 100, "headers": { "X-Client-Id": "alice" },
+        "expect": { "status": [200], "json": { "remaining": 4 } } },
+      { "name": "Four more requests stay within the limit", "method": "GET", "path": "/api/resource", "time": 100, "headers": { "X-Client-Id": "alice" }, "repeat": 4,
+        "expect": { "status": [200] } },
+      { "name": "The sixth request is limited", "method": "GET", "path": "/api/resource", "time": 100, "headers": { "X-Client-Id": "alice" },
+        "expect": { "status": [429], "headers": { "Retry-After": "1" } } },
+      { "name": "Another client has its own limit", "method": "GET", "path": "/api/resource", "time": 100, "headers": { "X-Client-Id": "bob" },
+        "expect": { "status": [200], "json": { "remaining": 4 } } }
+    ],
+    "load": {
+      "setup": [],
+      "rps": 300,
+      "seconds": 10,
+      "mix": [
+        { "weight": 80, "method": "GET", "path": "/api/resource", "time": 500, "headers": { "X-Client-Id": "client-{n}" }, "expectStatus": [200] },
+        { "weight": 20, "method": "GET", "path": "/api/resource", "time": 500, "headers": { "X-Client-Id": "noisy" }, "expectStatus": [200, 429] }
+      ]
+    },
+    "targets": { "p95Ms": 100, "maxErrorRate": 0.01 }
+  }
+}

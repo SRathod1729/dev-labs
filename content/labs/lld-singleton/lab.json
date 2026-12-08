@@ -1,0 +1,25 @@
+{
+  "title": "Singleton",
+  "track": "Low-level design",
+  "difficulty": "Easy",
+  "topics": [
+    "Singleton"
+  ],
+  "intro": "A desktop app needs one read-only feature flag snapshot per run.",
+  "requirements": [
+    "Create one shared snapshot with controlled construction and expose an interface to callers.",
+    "Read from two clients, then show how a test supplies a different snapshot without global state."
+  ],
+  "scale": [],
+  "questions": [
+    "Where would a singleton introduce hidden dependencies compared with passing the instance explicitly?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface FeatureFlags { enabled(key: string): boolean }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

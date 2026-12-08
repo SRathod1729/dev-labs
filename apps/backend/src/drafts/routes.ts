@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { Router } from 'express';
-import { languageIds, labs, starterFiles } from '@dev-labs/shared/labs';
+import { getCatalog } from '@dev-labs/shared/content';
+import { allowedFiles, labLanguages, starterFiles } from '@dev-labs/shared/labs';
 import type { SessionLocals } from '../middleware/session.ts';
 import type { DraftRepository } from './repository.ts';
 import { draftPayload } from './schema.ts';
@@ -22,7 +23,7 @@ export function createDraftRouter(drafts: DraftRepository) {
   });
 
   router.get<{ slug: string }, unknown, unknown, unknown, SessionLocals>('/labs/:slug/draft', async (req, res) => {
-    const lab = labs.find(item => item.slug === req.params.slug);
+    const lab = getCatalog().findLab(req.params.slug);
     if (!lab) {
       res.status(404).json({ error: 'Lab not found.' });
       return;
@@ -35,14 +36,15 @@ export function createDraftRouter(drafts: DraftRepository) {
       scope,
       draft: {
         scene: { elements: [], files: {} },
-        snippets: lab.starter,
+        snippets: starterFiles(lab, labLanguages(lab)[0]),
+        language: labLanguages(lab)[0],
         review: lab.review.map(() => false),
       },
     });
   });
 
   router.put<{ slug: string }, unknown, unknown, unknown, SessionLocals>('/labs/:slug/draft', async (req, res) => {
-    const lab = labs.find(item => item.slug === req.params.slug);
+    const lab = getCatalog().findLab(req.params.slug);
     if (!lab) {
       res.status(404).json({ error: 'Lab not found.' });
       return;
@@ -61,13 +63,14 @@ export function createDraftRouter(drafts: DraftRepository) {
       return;
     }
 
-    // The lab's TypeScript files are always present; other languages add only their own starter files.
-    const allowed = new Set(languageIds.flatMap(id => Object.keys(starterFiles(lab, id))));
+    // A draft may hold only the lab's own starter files, for languages the lab supports.
+    const allowed = allowedFiles(lab);
     const files = Object.keys(draft.snippets);
     if (
       draft.review.length !== lab.review.length ||
-      !Object.keys(lab.starter).every(file => Object.hasOwn(draft.snippets, file)) ||
-      !files.every(file => allowed.has(file))
+      files.length === 0 ||
+      !files.every(file => allowed.has(file)) ||
+      (draft.language !== undefined && !labLanguages(lab).includes(draft.language))
     ) {
       res.status(400).json({ error: 'This draft does not match the exercise.' });
       return;

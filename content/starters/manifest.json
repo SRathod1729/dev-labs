@@ -1,0 +1,17 @@
+{
+  "service": [
+    { "language": "typescript", "file": "server.ts", "comment": "//", "template": "service/typescript.tmpl" },
+    { "language": "javascript", "file": "server.js", "comment": "//", "template": "service/javascript.tmpl" },
+    { "language": "python", "file": "app.py", "comment": "#", "template": "service/python.tmpl" },
+    { "language": "go", "file": "main.go", "comment": "//", "template": "service/go.tmpl" },
+    { "language": "java", "file": "Main.java", "comment": "//", "template": "service/java.tmpl" }
+  ],
+  "program": [
+    { "language": "javascript", "file": "solution.js", "comment": "//", "template": "program/javascript.tmpl" },
+    { "language": "python", "file": "solution.py", "comment": "#", "template": "program/python.tmpl" },
+    { "language": "java", "file": "Solution.java", "comment": "//", "template": "program/java.tmpl" },
+    { "language": "csharp", "file": "Solution.cs", "comment": "//", "template": "program/csharp.tmpl" },
+    { "language": "go", "file": "solution.go", "comment": "//", "template": "program/go.tmpl" },
+    { "language": "cpp", "file": "solution.cpp", "comment": "//", "template": "program/cpp.tmpl" }
+  ]
+}

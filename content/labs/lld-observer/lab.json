@@ -1,0 +1,25 @@
+{
+  "title": "Observer",
+  "track": "Low-level design",
+  "difficulty": "Medium",
+  "topics": [
+    "Observer"
+  ],
+  "intro": "A weather station publishes temperature changes to a display and a frost alert.",
+  "requirements": [
+    "Define a listener contract and let each listener subscribe and unsubscribe without changing the station.",
+    "Show the station notifying two listeners, then update the temperature after one unsubscribes."
+  ],
+  "scale": [],
+  "questions": [
+    "What should happen if a listener unsubscribes during delivery or throws an error?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface TemperatureListener { onReading(celsius: number): void }\n\nexport interface WeatherStation {\n  subscribe(listener: TemperatureListener): () => void;\n  record(celsius: number): void;\n}\n\n// Implement the exercise and add an example call.\n"
+  }
+}

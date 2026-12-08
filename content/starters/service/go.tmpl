@@ -1,0 +1,106 @@
+{{header}}
+
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"strconv"
+	"strings"
+)
+
+// Keep your service's state here. Guard it with a sync.Mutex: handlers run concurrently.
+
+// Request is one HTTP request. Now is the current time in seconds, from X-Test-Time.
+type Request struct {
+	Method string
+	Path   string
+	Params map[string]string
+	Header http.Header
+	Body   []byte
+	Now    int64
+}
+
+// Response is what a handler returns. A non-nil Body is sent as JSON.
+type Response struct {
+	Status  int
+	Body    any
+	Headers map[string]string
+}
+
+// @each-route
+// {{camel}} handles {{method}} {{path}}.
+// {{summary}}
+// Answer with {{statuses}}.
+func {{camel}}(req Request) Response {
+	// TODO: implement this route.
+	return Response{Status: 501, Body: map[string]string{"error": "not implemented"}}
+}
+
+// @end-each-route
+var routes = []struct {
+	method, pattern string
+	handle          func(Request) Response
+}{
+	// @each-route
+	{"{{method}}", "{{path}}", {{camel}}},
+	// @end-each-route
+}
+
+func match(pattern, path string) (map[string]string, bool) {
+	expected := strings.Split(strings.Trim(pattern, "/"), "/")
+	actual := strings.Split(strings.Trim(path, "/"), "/")
+	if len(expected) != len(actual) {
+		return nil, false
+	}
+	params := map[string]string{}
+	for i, part := range expected {
+		if strings.HasPrefix(part, "{") && strings.HasSuffix(part, "}") {
+			if actual[i] == "" {
+				return nil, false
+			}
+			params[part[1:len(part)-1]] = actual[i]
+		} else if part != actual[i] {
+			return nil, false
+		}
+	}
+	return params, true
+}
+
+func main() {
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(io.LimitReader(r.Body, 1<<20))
+		now, _ := strconv.ParseInt(r.Header.Get("X-Test-Time"), 10, 64)
+		result := Response{Status: 404, Body: map[string]string{"error": "not found"}}
+		for _, route := range routes {
+			if route.method != r.Method {
+				continue
+			}
+			if params, ok := match(route.pattern, r.URL.Path); ok {
+				result = route.handle(Request{Method: r.Method, Path: r.URL.Path, Params: params, Header: r.Header, Body: body, Now: now})
+				break
+			}
+		}
+		for key, value := range result.Headers {
+			w.Header().Set(key, value)
+		}
+		if result.Body != nil {
+			w.Header().Set("Content-Type", "application/json")
+		}
+		w.WriteHeader(result.Status)
+		if result.Body != nil {
+			json.NewEncoder(w).Encode(result.Body)
+		}
+	})
+	fmt.Println("listening on :" + port)
+	if err := http.ListenAndServe(":"+port, nil); err != nil {
+		fmt.Println(err)
+	}
+}

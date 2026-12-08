@@ -1,0 +1,25 @@
+{
+  "title": "State",
+  "track": "Low-level design",
+  "difficulty": "Medium",
+  "topics": [
+    "State"
+  ],
+  "intro": "A parcel locker moves from available to reserved to occupied.",
+  "requirements": [
+    "Put state-specific actions behind a shared contract and reject invalid transitions.",
+    "Trace a reservation, a deposit, and early cancellation after the parcel is already deposited."
+  ],
+  "scale": [],
+  "questions": [
+    "Which object is responsible for deciding the next state?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export type LockerAction = \"reserve\" | \"deposit\" | \"collect\" | \"cancel\";\n\n// Implement the exercise and add an example call.\n"
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "systemDesign": [
+    "url-shortener",
+    "rate-limiter"
+  ],
+  "lldModules": [
+    {
+      "id": "diagrams",
+      "title": "Reading diagrams",
+      "labs": [
+        "lld-read-diagrams"
+      ]
+    },
+    {
+      "id": "objects",
+      "title": "Object-oriented foundations",
+      "labs": [
+        "lld-objects-classes",
+        "lld-encapsulation",
+        "lld-abstraction",
+        "lld-inheritance",
+        "lld-polymorphism",
+        "lld-composition",
+        "lld-uml-relationships",
+        "lld-abstract-class-interface"
+      ]
+    },
+    {
+      "id": "solid",
+      "title": "SOLID principles",
+      "labs": [
+        "lld-single-responsibility",
+        "lld-open-closed",
+        "lld-liskov-substitution",
+        "lld-interface-segregation",
+        "lld-dependency-inversion"
+      ]
+    },
+    {
+      "id": "principles",
+      "title": "Practical design principles",
+      "labs": [
+        "lld-cohesion-coupling",
+        "lld-dry-kiss-yagni",
+        "lld-law-of-demeter"
+      ]
+    },
+    {
+      "id": "creational",
+      "title": "Creational patterns",
+      "labs": [
+        "lld-singleton",
+        "lld-factory-method",
+        "lld-abstract-factory",
+        "lld-builder",
+        "lld-prototype"
+      ]
+    },
+    {
+      "id": "structural",
+      "title": "Structural patterns",
+      "labs": [
+        "lld-decorator",
+        "lld-adapter",
+        "lld-facade",
+        "lld-composite",
+        "lld-proxy",
+        "lld-bridge",
+        "lld-flyweight"
+      ]
+    },
+    {
+      "id": "behavioral",
+      "title": "Behavioral patterns",
+      "labs": [
+        "lld-strategy",
+        "lld-observer",
+        "lld-state",
+        "lld-command",
+        "lld-chain-of-responsibility",
+        "lld-template-method",
+        "lld-iterator",
+        "lld-mediator",
+        "lld-memento",
+        "lld-visitor"
+      ]
+    },
+    {
+      "id": "case-studies",
+      "title": "Machine-coding case studies",
+      "labs": [
+        "lld-parking-lot",
+        "lld-vending-machine",
+        "lld-shared-expenses",
+        "lld-tic-tac-toe",
+        "lld-movie-ticket-booking",
+        "lld-elevator-system"
+      ]
+    }
+  ],
+  "planned": [
+    {
+      "title": "Design a news feed",
+      "track": "System design",
+      "difficulty": "Medium",
+      "topics": [
+        "Fan-out",
+        "Ranking",
+        "Pagination"
+      ]
+    },
+    {
+      "title": "Design a chat service",
+      "track": "System design",
+      "difficulty": "Hard",
+      "topics": [
+        "WebSockets",
+        "Presence",
+        "Message ordering"
+      ]
+    },
+    {
+      "title": "Design an LRU cache",
+      "track": "Low-level design",
+      "difficulty": "Medium",
+      "topics": [
+        "Data structures",
+        "Generics"
+      ]
+    }
+  ]
+}

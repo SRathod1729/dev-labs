@@ -4,6 +4,10 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./labs": "./labs.ts"
+    "./labs": "./labs.ts",
+    "./content": "./content.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }

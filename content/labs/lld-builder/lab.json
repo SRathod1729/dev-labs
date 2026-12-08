@@ -1,0 +1,25 @@
+{
+  "title": "Builder",
+  "track": "Low-level design",
+  "difficulty": "Medium",
+  "topics": [
+    "Builder"
+  ],
+  "intro": "A calendar invitation can have optional reminders, notes, and guests.",
+  "requirements": [
+    "Collect optional fields step by step and validate required dates when building the invitation.",
+    "Reuse a builder after producing an invitation and show the first result does not change."
+  ],
+  "scale": [],
+  "questions": [
+    "Which invariants can you validate as values are added, and which need the complete object?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface Invitation { readonly subject: string; readonly start: Date; readonly end: Date; readonly guests: readonly string[] }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

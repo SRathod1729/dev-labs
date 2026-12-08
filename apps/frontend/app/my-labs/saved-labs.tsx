@@ -1,14 +1,14 @@
 'use client';
 
 import { useAuth } from '@clerk/nextjs';
-import { labs, type Lab } from '@dev-labs/shared/labs';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Button, Difficulty, Heading, LinkButton } from '../../components';
+import type { LabSummary } from './lab-summary';
 
 type Draft = { lab: string; updated_at: string };
-type SavedLab = { lab: Lab; updatedAt: string };
+type SavedLab = { lab: LabSummary; updatedAt: string };
 type DraftState =
   | { status: 'loading' | 'expired' | 'error' }
   | { status: 'ready'; drafts: SavedLab[] };
@@ -19,7 +19,7 @@ function SavedOn({ date }: { date: string }) {
   return <time dateTime={date}>{savedDate.format(new Date(date))}</time>;
 }
 
-function useDrafts(getToken: () => Promise<string | null>) {
+function useDrafts(getToken: () => Promise<string | null>, labs: readonly LabSummary[]) {
   const [state, setState] = useState<DraftState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
 
@@ -73,22 +73,22 @@ function useDrafts(getToken: () => Promise<string | null>) {
       deadline.removeEventListener('abort', timedOut);
       request.abort();
     };
-  }, [attempt, getToken]);
+  }, [attempt, getToken, labs]);
 
   const retry = () => { setState({ status: 'loading' }); setAttempt(value => value + 1); };
   return { state, retry };
 }
 
 /** Loads the signed-in user's drafts and hands them to `children`; covers loading and error states. */
-function WithDrafts({ children }: { children: (drafts: SavedLab[]) => ReactNode }) {
+function WithDrafts({ labs, children }: { labs: readonly LabSummary[]; children: (drafts: SavedLab[]) => ReactNode }) {
   const { getToken, isLoaded, isSignedIn, userId } = useAuth();
   if (!isLoaded) return <p className="empty-state" role="status">Checking your session…</p>;
   if (!isSignedIn) return <LinkButton appearance="primary" href="/sign-in">Sign in to see your labs</LinkButton>;
-  return <DraftLoader key={userId} getToken={getToken}>{children}</DraftLoader>;
+  return <DraftLoader key={userId} getToken={getToken} labs={labs}>{children}</DraftLoader>;
 }
 
-function DraftLoader({ getToken, children }: { getToken: () => Promise<string | null>; children: (drafts: SavedLab[]) => ReactNode }) {
-  const { state, retry } = useDrafts(getToken);
+function DraftLoader({ getToken, labs, children }: { getToken: () => Promise<string | null>; labs: readonly LabSummary[]; children: (drafts: SavedLab[]) => ReactNode }) {
+  const { state, retry } = useDrafts(getToken, labs);
   if (state.status === 'loading') return <p className="empty-state" role="status">Loading your drafts…</p>;
   if (state.status !== 'ready') return <div className="empty-state">
     <p role="status">{state.status === 'expired' ? 'Your session could not be verified. Try again or sign out and sign back in.' : 'Your drafts are temporarily unavailable.'}</p>
@@ -98,8 +98,8 @@ function DraftLoader({ getToken, children }: { getToken: () => Promise<string | 
 }
 
 /** Every saved draft, newest first, as rows. */
-export function SavedLabs() {
-  return <WithDrafts>{drafts => drafts.length
+export function SavedLabs({ labs }: { labs: readonly LabSummary[] }) {
+  return <WithDrafts labs={labs}>{drafts => drafts.length
     ? <div className="row-list">{drafts.map(({ lab, updatedAt }) => <Link className="row" key={lab.slug} href={`/labs/${lab.slug}`}>
       <span className="row-title">{lab.title}</span>
       <span className="row-meta">{lab.track}</span>
@@ -111,10 +111,10 @@ export function SavedLabs() {
 }
 
 /** The most recent draft as a large panel, or the first lab when there are no drafts yet. */
-export function ResumeLab({ firstLab }: { firstLab: Lab }) {
-  return <WithDrafts>{drafts => {
+export function ResumeLab({ labs, firstLab }: { labs: readonly LabSummary[]; firstLab: string }) {
+  return <WithDrafts labs={labs}>{drafts => {
     const latest = drafts[0];
-    const lab = latest?.lab ?? firstLab;
+    const lab = latest?.lab ?? labs.find(item => item.slug === firstLab) ?? labs[0];
     return <section className="resume-panel" aria-labelledby="resume-heading">
       <div className="resume-body">
         <span className="ui-eyebrow">{latest ? <>Continue · saved <SavedOn date={latest.updatedAt} /></> : 'Start here'}</span>

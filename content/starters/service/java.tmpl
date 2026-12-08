@@ -1,0 +1,118 @@
+{{header}}
+
+import com.sun.net.httpserver.Headers;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.Executors;
+import java.util.function.Function;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+public class Main {
+    // Keep your service's state here, for example a ConcurrentHashMap: handlers run concurrently.
+
+    /** One HTTP request. now is the current time in seconds, from X-Test-Time. */
+    record Request(String method, String path, Map<String, String> params, Headers headers, String body, long now) {
+        String header(String name) {
+            return headers.getFirst(name);
+        }
+    }
+
+    /** What a handler returns. A non-null body is sent as JSON text. */
+    record Response(int status, String body, Map<String, String> headers) {
+        static Response json(int status, String body) {
+            return new Response(status, body, Map.of());
+        }
+    }
+
+    /** Reads a string field from a flat JSON object, or null if it is missing or the body is not JSON. */
+    static String jsonString(String json, String field) {
+        Matcher m = Pattern.compile("\"" + Pattern.quote(field) + "\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(json);
+        return m.find() ? m.group(1).replace("\\/", "/").replace("\\\"", "\"").replace("\\\\", "\\") : null;
+    }
+
+    /** Quotes a string for use in JSON output. */
+    static String quote(String value) {
+        return "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+    }
+
+    // @each-route
+    /** {{method}} {{path}}: {{summary}} Answer with {{statuses}}. */
+    static Response {{camel}}(Request req) {
+        // TODO: implement this route.
+        return Response.json(501, "{\"error\":\"not implemented\"}");
+    }
+
+    // @end-each-route
+    record Route(String method, String pattern, Function<Request, Response> handler) {}
+
+    static final List<Route> ROUTES = List.of(
+        // @each-route
+        new Route("{{method}}", "{{path}}", Main::{{camel}}){{comma}}
+        // @end-each-route
+    );
+
+    static Map<String, String> match(String pattern, String path) {
+        String[] expected = pattern.replaceAll("^/|/$", "").split("/", -1);
+        String[] actual = path.replaceAll("^/|/$", "").split("/", -1);
+        if (expected.length != actual.length) return null;
+        Map<String, String> params = new HashMap<>();
+        for (int i = 0; i < expected.length; i++) {
+            if (expected[i].startsWith("{") && expected[i].endsWith("}")) {
+                if (actual[i].isEmpty()) return null;
+                params.put(expected[i].substring(1, expected[i].length() - 1), actual[i]);
+            } else if (!expected[i].equals(actual[i])) {
+                return null;
+            }
+        }
+        return params;
+    }
+
+    public static void main(String[] args) throws IOException {
+        int port = Integer.parseInt(System.getenv().getOrDefault("PORT", "8080"));
+        HttpServer server = HttpServer.create(new InetSocketAddress(port), 256);
+        server.setExecutor(Executors.newFixedThreadPool(16));
+        server.createContext("/", Main::handle);
+        server.start();
+        System.out.println("listening on :" + port);
+    }
+
+    static void handle(HttpExchange exchange) throws IOException {
+        String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+        String path = exchange.getRequestURI().getPath();
+        long now = 0;
+        try {
+            now = Long.parseLong(exchange.getRequestHeaders().getFirst("X-Test-Time"));
+        } catch (RuntimeException ignored) {
+            // A missing or invalid header leaves now at 0.
+        }
+        Response response = Response.json(404, "{\"error\":\"not found\"}");
+        try {
+            for (Route route : ROUTES) {
+                if (!route.method().equals(exchange.getRequestMethod())) continue;
+                Map<String, String> params = match(route.pattern(), path);
+                if (params != null) {
+                    response = route.handler().apply(new Request(exchange.getRequestMethod(), path, params, exchange.getRequestHeaders(), body, now));
+                    break;
+                }
+            }
+        } catch (RuntimeException error) {
+            error.printStackTrace();
+            response = Response.json(500, "{\"error\":\"internal error\"}");
+        }
+        response.headers().forEach((key, value) -> exchange.getResponseHeaders().set(key, value));
+        byte[] bytes = response.body() == null ? new byte[0] : response.body().getBytes(StandardCharsets.UTF_8);
+        if (response.body() != null) exchange.getResponseHeaders().set("Content-Type", "application/json");
+        exchange.sendResponseHeaders(response.status(), bytes.length == 0 ? -1 : bytes.length);
+        try (OutputStream out = exchange.getResponseBody()) {
+            out.write(bytes);
+        }
+    }
+}

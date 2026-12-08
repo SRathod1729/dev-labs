@@ -1,0 +1,25 @@
+{
+  "title": "Facade",
+  "track": "Low-level design",
+  "difficulty": "Easy",
+  "topics": [
+    "Facade"
+  ],
+  "intro": "A photo kiosk must resize, watermark, and queue a print from one customer action.",
+  "requirements": [
+    "Offer one printing operation while keeping image processing and queueing in their own components.",
+    "Trace the happy path and a watermark failure before submission to the queue."
+  ],
+  "scale": [],
+  "questions": [
+    "Which subsystem details should the kiosk still expose to advanced callers?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface PhotoPrinting { print(photoId: string, copies: number): string }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

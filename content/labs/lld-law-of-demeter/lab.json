@@ -1,0 +1,25 @@
+{
+  "title": "Law of Demeter",
+  "track": "Low-level design",
+  "difficulty": "Medium",
+  "topics": [
+    "Law of Demeter"
+  ],
+  "intro": "A dispatch screen reaches through several objects to find drop-off instructions for a parcel.",
+  "requirements": [
+    "Expose the information needed for dispatch through a single object responsible for the decision.",
+    "Change how drop-off instructions are stored without changing the screen."
+  ],
+  "scale": [],
+  "questions": [
+    "When does replacing a chain of calls with one method improve the boundary?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface DispatchOrder { dropOffInstructions(): string }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

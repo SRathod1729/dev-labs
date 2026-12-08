@@ -1,9 +1,12 @@
+import { getCatalog } from '@dev-labs/shared/content';
 import { clerkConfigured } from '../auth-config';
 import { LinkButton } from '../components';
 import { AccountNavigation, SiteNavigation, type NavigationPage } from './site-navigation';
 
 export function SiteHeader({ active }: { active?: NavigationPage }) {
-  return clerkConfigured() ? <AccountNavigation active={active} /> : <SiteNavigation active={active} />;
+  const { labs, systemLabs, lldLabs } = getCatalog();
+  const counts = { labs: labs.length, system: systemLabs.length, lld: lldLabs.length };
+  return clerkConfigured() ? <AccountNavigation active={active} counts={counts} /> : <SiteNavigation active={active} counts={counts} />;
 }
 
 export function AuthSetup() {

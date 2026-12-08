@@ -1,0 +1,25 @@
+{
+  "title": "Design Tic-tac-toe",
+  "track": "Low-level design",
+  "difficulty": "Medium",
+  "topics": [
+    "Design Tic-tac-toe"
+  ],
+  "intro": "Design the domain model for a turn-based Tic-tac-toe match.",
+  "requirements": [
+    "Separate the board, turn order, and win detection. Reject occupied cells and moves after the match ends.",
+    "Trace a diagonal win and a full-board draw."
+  ],
+  "scale": [],
+  "questions": [
+    "Which rules will be easier to change if you later support different board sizes?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export type Mark = \"X\" | \"O\";\nexport interface Move { readonly row: number; readonly column: number; readonly mark: Mark }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

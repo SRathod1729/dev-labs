@@ -1,0 +1,25 @@
+{
+  "title": "Chain of Responsibility",
+  "track": "Low-level design",
+  "difficulty": "Medium",
+  "topics": [
+    "Chain of Responsibility"
+  ],
+  "intro": "A repair intake desk routes a ticket to warranty, billing, or general support.",
+  "requirements": [
+    "Compose handlers that can resolve a ticket or pass it to the next handler.",
+    "Trace an eligible warranty request and an unmatched request reaching the fallback."
+  ],
+  "scale": [],
+  "questions": [
+    "How does changing the handler order affect ambiguous requests?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface RepairTicket { readonly category: string; readonly underWarranty: boolean }\nexport interface RepairHandler { handle(ticket: RepairTicket): string | undefined }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

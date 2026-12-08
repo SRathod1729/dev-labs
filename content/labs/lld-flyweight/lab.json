@@ -1,0 +1,25 @@
+{
+  "title": "Flyweight",
+  "track": "Low-level design",
+  "difficulty": "Hard",
+  "topics": [
+    "Flyweight"
+  ],
+  "intro": "A map editor draws many markers but only a handful of marker styles.",
+  "requirements": [
+    "Share immutable style by key and keep position and selection on each marker.",
+    "Create several markers of one style and verify that moving one does not affect the others."
+  ],
+  "scale": [],
+  "questions": [
+    "Which state is intrinsic and how would you measure whether sharing helps?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface MarkerStyle { readonly icon: string; readonly color: string }\nexport interface Point { x: number; y: number }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

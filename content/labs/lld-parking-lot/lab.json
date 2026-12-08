@@ -1,0 +1,25 @@
+{
+  "title": "Design a parking lot",
+  "track": "Low-level design",
+  "difficulty": "Hard",
+  "topics": [
+    "Design a parking lot"
+  ],
+  "intro": "Design entry and exit for a parking lot with compact and large spaces.",
+  "requirements": [
+    "Model vehicles, spaces, tickets, and pricing. Enforce one active ticket per vehicle and reuse spaces after exit.",
+    "Trace allocating the last compatible space, rejecting an incompatible request, and calculating an exit fee."
+  ],
+  "scale": [],
+  "questions": [
+    "How do you make the space assignment and ticket creation one consistent operation?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export type VehicleSize = \"compact\" | \"large\";\nexport interface ParkingTicket { readonly id: string; readonly spaceId: string; readonly enteredAt: Date }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

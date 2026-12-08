@@ -1,0 +1,25 @@
+{
+  "title": "Bridge",
+  "track": "Low-level design",
+  "difficulty": "Medium",
+  "topics": [
+    "Bridge"
+  ],
+  "intro": "A field app displays both inspection and incident reports on text and HTML renderers.",
+  "requirements": [
+    "Separate report structure from rendering so either dimension can gain a new implementation independently.",
+    "Render two report types on two renderers without creating four report subclasses."
+  ],
+  "scale": [],
+  "questions": [
+    "How does this differ from adapting an existing incompatible renderer?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface ReportRenderer { heading(value: string): string; paragraph(value: string): string }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

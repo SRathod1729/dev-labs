@@ -1,0 +1,25 @@
+{
+  "title": "Interface segregation principle",
+  "track": "Low-level design",
+  "difficulty": "Medium",
+  "topics": [
+    "Interface segregation principle"
+  ],
+  "intro": "A bike dock has a public display and a maintenance console with very different operations.",
+  "requirements": [
+    "Separate vacancy queries from service controls. Give the display only the query capability.",
+    "Show that the display can be tested with a tiny fake that has no maintenance behavior."
+  ],
+  "scale": [],
+  "questions": [
+    "Which clients would need edits if a maintenance command were added?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface VacancyReader { freeDocks(stationId: string): number }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

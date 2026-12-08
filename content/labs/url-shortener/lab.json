@@ -1,0 +1,154 @@
+{
+  "title": "Design a URL shortener",
+  "track": "System design",
+  "difficulty": "Easy",
+  "topics": [
+    "Hashing",
+    "Caching",
+    "Read-heavy traffic"
+  ],
+  "intro": "Design a service that turns long URLs into short, shareable links and redirects visitors to their original destinations.",
+  "requirements": [
+    "Accept an HTTP or HTTPS URL and return a unique short link.",
+    "Redirect visitors to the original URL when a short link is resolved.",
+    "Return a clear result for missing or expired links."
+  ],
+  "scale": [
+    "1 million new links per day",
+    "100 redirects per new link",
+    "Links expire after 1 year"
+  ],
+  "questions": [
+    "How will you generate short codes and handle collisions?",
+    "Which parts of the redirect path need to scale independently?",
+    "How will an expired link behave if it is still cached?"
+  ],
+  "review": [
+    "I traced link creation and redirects on the diagram.",
+    "I defined the service and repository contracts.",
+    "I described how collisions and expired links are handled."
+  ],
+  "service": {
+    "port": 8080,
+    "endpoints": [
+      {
+        "method": "POST",
+        "path": "/links",
+        "description": "Create a short link from {\"url\": \"...\"}. HTTP or HTTPS only.",
+        "statuses": "201, 400"
+      },
+      {
+        "method": "GET",
+        "path": "/{code}",
+        "description": "Redirect to the original URL.",
+        "statuses": "302"
+      },
+      {
+        "method": "GET",
+        "path": "/{code}",
+        "description": "Unknown code.",
+        "statuses": "404"
+      },
+      {
+        "method": "GET",
+        "path": "/{code}",
+        "description": "Link more than one year old.",
+        "statuses": "410"
+      }
+    ],
+    "samples": [
+      {
+        "name": "Create a link",
+        "method": "POST",
+        "path": "/links",
+        "time": 0,
+        "body": "{\"url\":\"https://example.com/docs\"}",
+        "capture": {
+          "c1": "code"
+        },
+        "expect": {
+          "status": [
+            201
+          ],
+          "jsonFields": [
+            "code"
+          ]
+        }
+      },
+      {
+        "name": "Follow the link",
+        "method": "GET",
+        "path": "/{c1}",
+        "time": 10,
+        "expect": {
+          "status": [
+            302
+          ],
+          "location": "https://example.com/docs"
+        }
+      },
+      {
+        "name": "Unknown code",
+        "method": "GET",
+        "path": "/no-such-code",
+        "time": 10,
+        "expect": {
+          "status": [
+            404
+          ]
+        }
+      },
+      {
+        "name": "Reject a non-HTTP URL",
+        "method": "POST",
+        "path": "/links",
+        "time": 10,
+        "body": "{\"url\":\"ftp://example.com/file\"}",
+        "expect": {
+          "status": [
+            400
+          ]
+        }
+      }
+    ],
+    "load": {
+      "setup": [
+        {
+          "name": "Create the link to load",
+          "method": "POST",
+          "path": "/links",
+          "time": 0,
+          "body": "{\"url\":\"https://example.com/popular\"}",
+          "capture": {
+            "hot": "code"
+          },
+          "expect": {
+            "status": [
+              201
+            ],
+            "jsonFields": [
+              "code"
+            ]
+          }
+        }
+      ],
+      "rps": 300,
+      "seconds": 10,
+      "mix": [
+        {
+          "weight": 1,
+          "method": "GET",
+          "path": "/{hot}",
+          "time": 60,
+          "expectStatus": [
+            302
+          ]
+        }
+      ]
+    },
+    "targets": {
+      "p95Ms": 100,
+      "maxErrorRate": 0.01
+    }
+  }
+}

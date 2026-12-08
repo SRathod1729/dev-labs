@@ -1,0 +1,25 @@
+{
+  "title": "Liskov substitution principle",
+  "track": "Low-level design",
+  "difficulty": "Medium",
+  "topics": [
+    "Liskov substitution principle"
+  ],
+  "intro": "A notes application has writable notebooks and read-only snapshots.",
+  "requirements": [
+    "Model reading and writing as separate capabilities so a snapshot never claims it can write.",
+    "Use a shared reader to display both objects and test a save through the writer contract."
+  ],
+  "scale": [],
+  "questions": [
+    "What promise would be broken if a read-only snapshot threw from a method advertised as writable?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface NotebookReader { read(id: string): string | undefined }\nexport interface NotebookWriter { write(id: string, text: string): void }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

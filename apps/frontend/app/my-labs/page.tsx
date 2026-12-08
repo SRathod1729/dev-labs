@@ -1,6 +1,8 @@
 import { clerkConfigured } from '../../auth-config';
 import { Heading } from '../../components';
 import { AuthSetup, SiteHeader } from '../site-header';
+import { getCatalog } from '@dev-labs/shared/content';
+import { labSummaries } from './lab-summary';
 import { SavedLabs } from './saved-labs';
 
 export const dynamic = 'force-dynamic';
@@ -17,7 +19,7 @@ export default function MyLabs() {
           <p>Every lab you have saved, newest first.</p>
         </div>
       </header>
-      <SavedLabs />
+      <SavedLabs labs={labSummaries(getCatalog().labs)} />
     </main>
   </>;
 }

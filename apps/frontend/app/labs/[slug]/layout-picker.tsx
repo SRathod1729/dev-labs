@@ -12,11 +12,11 @@ export const layouts: { id: Layout; label: string }[] = [
   { id: 'top', label: 'Problem on top' },
 ];
 
-/** A miniature of the lab: the problem panel (teal outline) and the workspace. */
+/** A miniature of the lab: the problem panel (teal outline) and the workspace with its toolbar and console. */
 function Preview({ layout }: { layout: Layout }) {
   return <span className={`layout-preview layout-preview-${layout}`} aria-hidden>
     <i className="layout-preview-problem" />
-    <i className="layout-preview-work"><b /></i>
+    <i className="layout-preview-work"><b /><em /></i>
   </span>;
 }
 

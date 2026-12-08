@@ -1,0 +1,25 @@
+{
+  "title": "Design a shared expense tracker",
+  "track": "Low-level design",
+  "difficulty": "Hard",
+  "topics": [
+    "Design a shared expense tracker"
+  ],
+  "intro": "Build a Splitwise-style ledger that splits group expenses and records repayments.",
+  "requirements": [
+    "Keep balances in integer cents, support equal and custom splits, and reject allocations that do not sum to the expense total.",
+    "Trace a bill split among three people with a rounding remainder, then record a partial repayment."
+  ],
+  "scale": [],
+  "questions": [
+    "How will you keep the group balance consistent when an expense is corrected?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface Share { readonly memberId: string; readonly cents: number }\nexport interface Expense { readonly paidBy: string; readonly totalCents: number; readonly shares: readonly Share[] }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

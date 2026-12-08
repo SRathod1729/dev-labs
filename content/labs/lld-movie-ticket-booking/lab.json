@@ -1,0 +1,25 @@
+{
+  "title": "Design movie ticket booking",
+  "track": "Low-level design",
+  "difficulty": "Hard",
+  "topics": [
+    "Design movie ticket booking"
+  ],
+  "intro": "Build a BookMyShow-style model for reserving seats at a movie screening.",
+  "requirements": [
+    "Model screenings, seat holds with expiry, and tickets. Prevent two customers from confirming the same seat.",
+    "Trace competing holds, expiration, and a customer attempting to confirm an expired hold."
+  ],
+  "scale": [],
+  "questions": [
+    "What happens if payment succeeds after the hold expires?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface SeatHold { readonly id: string; readonly screeningId: string; readonly seats: readonly string[]; readonly expiresAt: Date }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

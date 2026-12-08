@@ -1,0 +1,25 @@
+{
+  "title": "Composite",
+  "track": "Low-level design",
+  "difficulty": "Medium",
+  "topics": [
+    "Composite"
+  ],
+  "intro": "A project planner reports total effort for tasks and arbitrarily nested task groups.",
+  "requirements": [
+    "Use one contract for leaf tasks and groups and compute group effort from children.",
+    "Create a nested plan and verify that adding a leaf changes only its ancestor totals."
+  ],
+  "scale": [],
+  "questions": [
+    "How will you prevent a group from becoming its own descendant?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface PlanItem { readonly name: string; effortHours(): number }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

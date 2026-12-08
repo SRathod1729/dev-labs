@@ -1,24 +1,25 @@
 import { auth, currentUser } from '@clerk/nextjs/server';
-import { labs, lldLabs, plannedLabs, systemLabs } from '@dev-labs/shared/labs';
+import { getCatalog } from '@dev-labs/shared/content';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { clerkConfigured } from '../../auth-config';
 import { Difficulty, Heading, Lozenge } from '../../components';
+import { labSummaries } from '../my-labs/lab-summary';
 import { ResumeLab } from '../my-labs/saved-labs';
 import { AuthSetup, SiteHeader } from '../site-header';
 
 export const dynamic = 'force-dynamic';
 
-const rows = [
-  ...systemLabs.map(lab => ({ title: lab.title, track: lab.track, difficulty: lab.difficulty, href: `/labs/${lab.slug}` as string | undefined })),
-  ...plannedLabs.map(lab => ({ title: lab.title, track: lab.track, difficulty: lab.difficulty, href: undefined })),
-];
-
 export default async function Dashboard() {
   if (!clerkConfigured()) return <><SiteHeader /><main className="auth-page"><AuthSetup /></main></>;
   if (!(await auth()).userId) redirect('/sign-in');
   const user = await currentUser();
+  const { labs, lldLabs, plannedLabs, systemLabs } = getCatalog();
+  const rows = [
+    ...systemLabs.map(lab => ({ title: lab.title, track: lab.track, difficulty: lab.difficulty, href: `/labs/${lab.slug}` as string | undefined })),
+    ...plannedLabs.filter(lab => lab.track === 'System design').map(lab => ({ title: lab.title, track: lab.track, difficulty: lab.difficulty, href: undefined })),
+  ];
 
   return <>
     <SiteHeader active="dashboard" />
@@ -30,7 +31,7 @@ export default async function Dashboard() {
         </div>
       </header>
 
-      <ResumeLab firstLab={labs[0]} />
+      <ResumeLab labs={labSummaries(labs)} firstLab={labs[0].slug} />
 
       <section aria-labelledby="labs-heading">
         <div className="section-head">

@@ -1,0 +1,25 @@
+{
+  "title": "Adapter",
+  "track": "Low-level design",
+  "difficulty": "Easy",
+  "topics": [
+    "Adapter"
+  ],
+  "intro": "A weather display expects degrees Celsius while an older sensor reports Fahrenheit.",
+  "requirements": [
+    "Convert the legacy sensor output in an adapter that implements the display contract.",
+    "Verify freezing and boiling readings without changing the legacy sensor."
+  ],
+  "scale": [],
+  "questions": [
+    "Where should conversion and sensor error handling belong?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface TemperatureSource { celsius(): number }\nexport interface LegacySensor { fahrenheit(): number }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

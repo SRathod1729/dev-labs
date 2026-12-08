@@ -1,0 +1,25 @@
+{
+  "title": "Template Method",
+  "track": "Low-level design",
+  "difficulty": "Medium",
+  "topics": [
+    "Template Method"
+  ],
+  "intro": "A community bulletin arrives as either a spreadsheet or a plain-text file.",
+  "requirements": [
+    "Define a fixed import sequence with overridable parsing and validation steps.",
+    "Run both importers and show that invalid input never reaches storage."
+  ],
+  "scale": [],
+  "questions": [
+    "Which steps should be fixed and which may vary by importer?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export abstract class BulletinImport { protected abstract parse(input: string): string[] }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

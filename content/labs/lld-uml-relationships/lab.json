@@ -1,0 +1,25 @@
+{
+  "title": "UML relationships",
+  "track": "Low-level design",
+  "difficulty": "Easy",
+  "topics": [
+    "UML relationships"
+  ],
+  "intro": "A rehearsal studio manages rooms, removable instruments, and booking assignments.",
+  "requirements": [
+    "Draw associations for bookings, ownership for rooms, and references for instruments that can move between studios.",
+    "Trace closing a studio and determine what happens to rooms, bookings, and instruments."
+  ],
+  "scale": [],
+  "questions": [
+    "Where is object lifetime evidence for composition rather than a simple association?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface Studio { readonly id: string }\nexport interface Booking { readonly roomId: string }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

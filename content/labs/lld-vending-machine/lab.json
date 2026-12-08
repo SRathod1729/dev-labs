@@ -1,0 +1,25 @@
+{
+  "title": "Design a vending machine",
+  "track": "Low-level design",
+  "difficulty": "Hard",
+  "topics": [
+    "Design a vending machine"
+  ],
+  "intro": "A vending machine accepts coins, dispenses snacks, and returns change or refunds.",
+  "requirements": [
+    "Separate inventory, credit, and machine states. Validate stock and exact change before dispensing.",
+    "Trace a successful sale, then cancel a sale after inserting insufficient credit."
+  ],
+  "scale": [],
+  "questions": [
+    "What happens when the machine takes money but cannot dispense the item?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface VendItem { readonly slot: string; readonly priceCents: number }\nexport type VendAction = \"insert\" | \"select\" | \"cancel\";\n\n// Implement the exercise and add an example call.\n"
+  }
+}

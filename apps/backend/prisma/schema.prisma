@@ -18,3 +18,30 @@ model LabDraft {
   @@id([owner, lab])
   @@map("lab_drafts")
 }
+
+// One code execution. The table doubles as the job queue: the runner claims
+// queued rows with FOR UPDATE SKIP LOCKED, so several runners can share it.
+model CodeRun {
+  id         String    @id @default(uuid()) @db.Uuid
+  owner      String
+  lab        String
+  language   String
+  files      Json
+  stdin      String    @default("")
+  mode       String    @default("program") // program | run | submit
+  status     String    @default("queued") // queued | running | finished
+  verdict    String? // ok | runtime_error | compile_error | timeout | memory_limit | output_limit | wrong_answer | target_missed | system_error
+  stdout     String?
+  stderr     String?
+  exitCode   Int?      @map("exit_code")
+  durationMs Int?      @map("duration_ms")
+  truncated  Boolean   @default(false)
+  report     Json? // service labs: request results and load test
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  startedAt  DateTime? @map("started_at") @db.Timestamptz(6)
+  finishedAt DateTime? @map("finished_at") @db.Timestamptz(6)
+
+  @@index([status, createdAt])
+  @@index([owner, createdAt])
+  @@map("code_runs")
+}

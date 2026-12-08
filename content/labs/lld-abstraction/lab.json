@@ -1,0 +1,25 @@
+{
+  "title": "Abstraction",
+  "track": "Low-level design",
+  "difficulty": "Easy",
+  "topics": [
+    "Abstraction"
+  ],
+  "intro": "A meal planner needs to send a reminder without knowing how a notification is delivered.",
+  "requirements": [
+    "Define a small ReminderSender contract and implement a local recording sender.",
+    "Schedule a reminder and inspect the recorded delivery request without using a network."
+  ],
+  "scale": [],
+  "questions": [
+    "What details would force a caller to change if a text-message sender replaced the recording sender?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface ReminderSender {\n  send(recipient: string, message: string): void;\n}\n\n// Implement the exercise and add an example call.\n"
+  }
+}

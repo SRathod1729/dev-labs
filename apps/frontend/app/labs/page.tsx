@@ -1,15 +1,15 @@
 import type { Metadata } from 'next';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import { lldLabs, lldModules, plannedLabs, systemLabs } from '@dev-labs/shared/labs';
+import { getCatalog } from '@dev-labs/shared/content';
 import { SiteHeader } from '../site-header';
 import { Difficulty, Heading, LinkButton, Lozenge } from '../../components';
 
 export const metadata: Metadata = { title: 'Lab catalog' };
 
-const plannedSystem = plannedLabs.filter(lab => lab.track === 'System design');
-
 export default function Catalog() {
+  const { lldLabs, lldModules, plannedLabs, systemLabs } = getCatalog();
+  const plannedSystem = plannedLabs.filter(lab => lab.track === 'System design');
   return <>
     <SiteHeader active="labs" />
     <main className="home learning-catalog">

@@ -1,0 +1,25 @@
+{
+  "title": "Prototype",
+  "track": "Low-level design",
+  "difficulty": "Medium",
+  "topics": [
+    "Prototype"
+  ],
+  "intro": "An event planner starts new seating plans by duplicating a template with nested tables.",
+  "requirements": [
+    "Define how a seating plan is cloned and decide which references need deep copies.",
+    "Move a seat in a clone and show that the original and another clone stay unchanged."
+  ],
+  "scale": [],
+  "questions": [
+    "Which values can safely be shared between copies?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface Seat { label: string }\nexport interface TablePlan { seats: Seat[] }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "title": "Proxy",
+  "track": "Low-level design",
+  "difficulty": "Medium",
+  "topics": [
+    "Proxy"
+  ],
+  "intro": "A training portal loads detailed attachments only when someone opens them.",
+  "requirements": [
+    "Wrap the attachment loader with a proxy that delays construction until the first read.",
+    "Open the same attachment twice and check when the real loader is created."
+  ],
+  "scale": [],
+  "questions": [
+    "Should the proxy retry loading after a failure or keep the error?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface Attachment { read(): Uint8Array }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

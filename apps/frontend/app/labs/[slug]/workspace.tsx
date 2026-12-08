@@ -3,13 +3,15 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { AlignLeft, BookOpen, Check, ChevronRight, ChevronDown, CircleAlert, Code2, Download, LayoutPanelLeft, Layers3, Maximize, Maximize2, Minimize, Minimize2, Minus, PencilRuler } from 'lucide-react';
+import { AlignLeft, BookOpen, Check, ChevronRight, ChevronDown, CircleAlert, Code2, Download, LayoutPanelLeft, Layers3, Maximize, Maximize2, Minimize, Minimize2, Minus, PencilRuler, Play } from 'lucide-react';
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 import ComponentPalette from './component-palette';
 import type { ArchitectureComponent } from './components';
-import { fileName, findLanguage, languages, starterFiles, type Lab, type LanguageId } from '@dev-labs/shared/labs';
+import { allowedFiles, entryFile, fileName, findLanguage, labLanguages, starterFiles, type Lab, type LanguageId } from '@dev-labs/shared/labs';
 import type { CodeEditor } from './editor';
 import { LayoutPicker, layouts, type Layout } from './layout-picker';
+import { RunConsole, useCodeRun, type RunMode } from './run-console';
+import { ServiceConsole } from './service-console';
 import type { Draft, SavedDraft, Scene } from '../../../draft';
 import { BrandLink } from '../../brand-link';
 import { ThemeToggle } from '../../theme-toggle';
@@ -20,10 +22,20 @@ const Editor = dynamic(() => import('./editor'), { ssr: false, loading: () => <p
 
 const difficultyAppearance = { Easy: 'success', Medium: 'moved', Hard: 'removed' } as const;
 
+/** Keep only files this lab accepts, add the current language's starter, and drop an unsupported language. */
+function normalizeDraft(lab: Lab, draft: Draft): Draft {
+  const allowed = allowedFiles(lab);
+  const language = draft.language && labLanguages(lab).includes(draft.language) ? draft.language : labLanguages(lab)[0];
+  const kept = Object.fromEntries(Object.entries(draft.snippets).filter(([name]) => allowed.has(name)));
+  return { ...draft, language, snippets: { ...starterFiles(lab, language), ...kept } };
+}
+
 const problemPane = { initial: 38, min: 26, max: 56 };
+const consolePane = { initial: 32, min: 16, max: 70 };
 
 // Where the problem panel sits. Remembered per browser; it is a viewing preference, not part of the draft.
 const layoutStorageKey = 'dev-labs-lab-layout';
+const consoleStorageKey = 'dev-labs-console-open';
 
 function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'The draft service is unavailable.';
@@ -59,10 +71,15 @@ export default function Workspace({ lab }: { lab: Lab }) {
   const [layoutMenu, setLayoutMenu] = useState(false);
   const workspaceRef = useRef<HTMLDivElement>(null);
   const layoutButton = useRef<HTMLButtonElement>(null);
-  const [file, setFile] = useState(() => lab.entryFile ?? Object.keys(lab.starter)[0]);
+  const [file, setFile] = useState(() => entryFile(lab, labLanguages(lab)[0]));
   const [diagramApi, setDiagramApi] = useState<ExcalidrawImperativeAPI | null>(null);
   const [codeEditor, setCodeEditor] = useState<CodeEditor | null>(null);
-  const language = findLanguage(draft?.language);
+  const [consoleHeight, setConsoleHeight] = useState(consolePane.initial);
+  const [consoleOpen, setConsoleOpen] = useState(true);
+  const [stdin, setStdin] = useState('');
+  const runner = useCodeRun(lab.slug);
+  const service = lab.service;
+  const language = findLanguage(draft?.language && labLanguages(lab).includes(draft.language) ? draft.language : labLanguages(lab)[0]);
   const files = Object.keys(starterFiles(lab, language.id));
   const activeFile = files.includes(file) ? file : files[0];
   const revision = useRef(0);
@@ -77,8 +94,9 @@ export default function Workspace({ lab }: { lab: Lab }) {
       const loaded = await initialRequest.current;
       revision.current = loaded.revision;
       scope.current = loaded.scope;
-      setSaved(loaded.draft);
-      setDraft(loaded.draft);
+      const draft = normalizeDraft(lab, loaded.draft);
+      setSaved(draft);
+      setDraft(draft);
     } catch (error) {
       initialRequest.current = null;
       setLoadError(errorMessage(error));
@@ -117,6 +135,7 @@ export default function Workspace({ lab }: { lab: Lab }) {
 
   useEffect(() => {
     try {
+      if (localStorage.getItem(consoleStorageKey) === 'false') setConsoleOpen(false);
       const saved = localStorage.getItem(layoutStorageKey);
       if (layouts.some(option => option.id === saved)) setLayout(saved as Layout);
     } catch {
@@ -126,6 +145,15 @@ export default function Workspace({ lab }: { lab: Lab }) {
     document.addEventListener('fullscreenchange', sync);
     return () => document.removeEventListener('fullscreenchange', sync);
   }, []);
+
+  function showConsole(open: boolean) {
+    setConsoleOpen(open);
+    try {
+      localStorage.setItem(consoleStorageKey, String(open));
+    } catch {
+      // The console still opens or closes for this visit.
+    }
+  }
 
   function changeLayout(next: Layout) {
     setLayout(next);
@@ -145,6 +173,14 @@ export default function Workspace({ lab }: { lab: Lab }) {
 
   const closeLayoutMenu = useCallback(() => setLayoutMenu(false), []);
 
+  // Sends the current language's files; the server accepts only these starter file names.
+  function runCode(mode: RunMode = service ? 'run' : 'program') {
+    if (!draft || runner.busy) return;
+    const sources = Object.fromEntries(files.map(name => [name, draft.snippets[name] ?? '']));
+    showConsole(true);
+    void runner.run(language.id, sources, stdin, mode);
+  }
+
   function changeTab(next: 'hld' | 'lld') {
     setTab(next);
     setExportError('');
@@ -154,7 +190,7 @@ export default function Workspace({ lab }: { lab: Lab }) {
   function changeLanguage(next: LanguageId) {
     const starter = starterFiles(lab, next);
     setDraft(current => current && { ...current, language: next, snippets: { ...starter, ...current.snippets } });
-    setFile(next === 'typescript' ? lab.entryFile ?? Object.keys(starter)[0] : Object.keys(starter)[0]);
+    setFile(entryFile(lab, next));
   }
 
   function closePalette() {
@@ -234,6 +270,17 @@ export default function Workspace({ lab }: { lab: Lab }) {
             </div>
             <p className="brief-intro">{lab.intro}</p>
             <section><Heading size="small" as="h3">Requirements</Heading><ul>{lab.requirements.map(item => <li key={item}>{item}</li>)}</ul></section>
+            {service && <section>
+              <Heading size="small" as="h3">API your service must serve</Heading>
+              <table className="service-spec"><tbody>{service.endpoints.map((endpoint, index) => <tr key={index}>
+                <td><code>{endpoint.method} {endpoint.path}</code></td><td>{endpoint.description}</td><td><code>{endpoint.statuses}</code></td>
+              </tr>)}</tbody></table>
+              <p className="service-note">Your service listens on port {service.port} (also in the <code>PORT</code> variable). Every request carries an <code>X-Test-Time</code> header in seconds: use it as the current time.</p>
+            </section>}
+            {service && <section>
+              <Heading size="small" as="h3">Targets</Heading>
+              <ul><li>p95 latency under {service.targets.p95Ms} ms at {service.load.rps} requests a second</li><li>Under {service.targets.maxErrorRate * 100}% errors</li><li>Every sample and hidden request answers correctly</li></ul>
+            </section>}
             {lab.scale.length > 0 && <section><Heading size="small" as="h3">Scale assumptions</Heading><ul>{lab.scale.map(item => <li key={item}>{item}</li>)}</ul></section>}
           </div> : <div className="brief-body review-body">
             <div className="review-heading">
@@ -271,7 +318,7 @@ export default function Workspace({ lab }: { lab: Lab }) {
           <div className="tab-group" aria-label="Design view">
             {!showBrief && <button className="icon reveal" aria-label="Show problem" aria-controls="exercise-brief" onClick={() => { setBrief(true); setMaximized(null); }}><BookOpen size={17} /></button>}
             <button className="tab" aria-pressed={tab === 'hld'} onClick={() => changeTab('hld')}><PencilRuler size={16} /> {isLld ? 'UML' : 'HLD'} <span>Canvas</span></button>
-            <button className="tab" aria-pressed={tab === 'lld'} onClick={() => changeTab('lld')}><Code2 size={16} /> {isLld ? 'Code' : 'LLD'} <span>Editor</span></button>
+            <button className="tab" aria-pressed={tab === 'lld'} onClick={() => changeTab('lld')}><Code2 size={16} /> {service ? 'Service' : isLld ? 'Code' : 'LLD'} <span>{service ? 'code' : 'Editor'}</span></button>
           </div>
           {tab === 'hld' ? <div className="hld-actions"><button className="export-button component-toggle" ref={paletteToggle}
             disabled={!diagramApi} aria-expanded={paletteOpen} aria-controls="hld-components" onClick={() => setPaletteOpen(open => !open)}>
@@ -284,8 +331,14 @@ export default function Workspace({ lab }: { lab: Lab }) {
               {!hasElements && <small>Draw a shape to enable PNG export.</small>}
             </div>
           </details></div> : <div className="code-actions">
+            <Button appearance="primary" spacing="compact" className="run-button" isDisabled={!draft || runner.busy}
+              title="Run (Ctrl+Enter)" iconBefore={<Play size={16} aria-hidden />} onClick={() => runCode()}>
+              <span>{runner.busy ? 'Running' : 'Run'}</span>
+            </Button>
+            {service && <Button spacing="compact" isDisabled={!draft || runner.busy} title="Run hidden tests and the load test"
+              onClick={() => runCode('submit')}><span>Submit</span></Button>}
             <Select className="language-select" isCompact aria-label="Language" disabled={!draft}
-              options={languages.map(({ id, label }) => ({ value: id, label }))} value={language.id}
+              options={labLanguages(lab).map(id => findLanguage(id)).map(({ id, label }) => ({ value: id, label }))} value={language.id}
               onChange={id => id && changeLanguage(id as LanguageId)} />
             <Button spacing="compact" iconBefore={<AlignLeft size={16} aria-hidden />} isDisabled={!codeEditor}
               title="Format document (Shift+Alt+F)"
@@ -308,13 +361,17 @@ export default function Workspace({ lab }: { lab: Lab }) {
           {paletteOpen && <ComponentPalette onClose={closePalette} onInsert={component => void addComponent(component)} />}
           <span className="sr-only" role="status">{announcement}</span>
         </div>}
-        {draft && tab === 'lld' && <div className="ll-area">
+        {draft && tab === 'lld' && <div className="ll-area" style={{ '--console-height': `${consoleHeight}%` } as CSSProperties}>
           <nav className="files" aria-label={`${language.label} files`}>{files.map(name => (
             <button key={name} aria-pressed={activeFile === name} onClick={() => setFile(name)}><span>{language.short}</span>{fileName(name)}</button>
           ))}</nav>
           <div className="editor"><Editor file={activeFile} language={language.editor} value={draft.snippets[activeFile] ?? ''}
-            onReady={setCodeEditor} onChange={value =>
+            onReady={setCodeEditor} onRun={() => runCode()} onChange={value =>
               setDraft(current => current && { ...current, snippets: { ...current.snippets, [activeFile]: value } })} /></div>
+          {consoleOpen && <PaneDivider orientation="horizontal" label="Resize console" controls="run-console" value={consoleHeight} {...consolePane} onResize={setConsoleHeight} />}
+          {service
+            ? <ServiceConsole id="run-console" state={runner.state} spec={service} collapsed={!consoleOpen} onToggle={() => showConsole(!consoleOpen)} />
+            : <RunConsole id="run-console" state={runner.state} stdin={stdin} onStdin={setStdin} collapsed={!consoleOpen} onToggle={() => showConsole(!consoleOpen)} />}
         </div>}
       </section>
     </main>

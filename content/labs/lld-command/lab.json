@@ -1,0 +1,25 @@
+{
+  "title": "Command",
+  "track": "Low-level design",
+  "difficulty": "Medium",
+  "topics": [
+    "Command"
+  ],
+  "intro": "A whiteboard editor records shape moves and supports undo.",
+  "requirements": [
+    "Represent a move with its target, destination, and the information needed to undo it.",
+    "Run two moves and undo them in reverse order."
+  ],
+  "scale": [],
+  "questions": [
+    "Which commands cannot be undone safely once they have external effects?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface Command { execute(): void; undo(): void }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

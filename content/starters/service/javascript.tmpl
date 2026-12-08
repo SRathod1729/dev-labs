@@ -1,0 +1,70 @@
+{{header}}
+
+import http from 'node:http';
+
+const PORT = Number(process.env.PORT ?? 8080);
+
+// Keep your service's state here, for example a Map.
+
+// Each handler gets a request and returns { status, body, headers }. A body is sent as JSON.
+// req has method, path, params (from the route), headers, body (text), now (seconds), and json().
+// @each-route
+// {{method}} {{path}}
+// {{summary}}
+// Answer with {{statuses}}.
+function {{camel}}(req) {
+  // TODO: implement this route.
+  return { status: 501, body: { error: 'not implemented' } };
+}
+
+// @end-each-route
+const routes = [
+  // @each-route
+  ['{{method}}', '{{path}}', {{camel}}],
+  // @end-each-route
+];
+
+function match(pattern, path) {
+  const expected = pattern.replace(/^\/|\/$/g, '').split('/');
+  const actual = path.split('?')[0].replace(/^\/|\/$/g, '').split('/');
+  if (expected.length !== actual.length) return null;
+  const params = {};
+  for (let i = 0; i < expected.length; i++) {
+    if (expected[i].startsWith('{') && expected[i].endsWith('}')) {
+      if (!actual[i]) return null;
+      params[expected[i].slice(1, -1)] = decodeURIComponent(actual[i]);
+    } else if (expected[i] !== actual[i]) {
+      return null;
+    }
+  }
+  return params;
+}
+
+const server = http.createServer(async (req, res) => {
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+  const body = Buffer.concat(chunks).toString();
+  let result = { status: 404, body: { error: 'not found' } };
+  try {
+    for (const [method, pattern, handler] of routes) {
+      const params = method === req.method ? match(pattern, req.url ?? '/') : null;
+      if (params) {
+        result = await handler({
+          method: req.method, path: req.url, params, headers: req.headers, body,
+          now: Number(req.headers['x-test-time'] ?? 0),
+          json: () => JSON.parse(body), // throws SyntaxError when the body is not JSON
+        });
+        break;
+      }
+    }
+  } catch (error) {
+    console.error(error);
+    result = { status: 500, body: { error: 'internal error' } };
+  }
+  const headers = { ...(result.headers ?? {}) };
+  if (result.body !== undefined) headers['Content-Type'] = 'application/json';
+  res.writeHead(result.status, headers);
+  res.end(result.body === undefined ? undefined : JSON.stringify(result.body));
+});
+
+server.listen(PORT, () => console.log(`listening on :${PORT}`));

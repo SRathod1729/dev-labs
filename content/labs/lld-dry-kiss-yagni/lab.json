@@ -1,0 +1,25 @@
+{
+  "title": "DRY, KISS, and YAGNI",
+  "track": "Low-level design",
+  "difficulty": "Easy",
+  "topics": [
+    "DRY, KISS, and YAGNI"
+  ],
+  "intro": "A workshop booking redesign introduces a plugin system just to enforce one shared capacity rule.",
+  "requirements": [
+    "Keep a single capacity policy and implement it with the smallest design that serves current callers.",
+    "Trace workshop and practice bookings that have different limits but enforce the same capacity rule."
+  ],
+  "scale": [],
+  "questions": [
+    "Which duplicated information should be shared, and what future feature can wait?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export interface Capacity { readonly used: number; readonly limit: number }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "title": "Design an elevator system",
+  "track": "Low-level design",
+  "difficulty": "Hard",
+  "topics": [
+    "Design an elevator system"
+  ],
+  "intro": "Design a group of elevators serving a building with multiple floors.",
+  "requirements": [
+    "Model requests, car direction, door state, and a scheduling policy that assigns a car to a hall call.",
+    "Trace two cars serving mixed up and down requests, including a new request while a car is moving."
+  ],
+  "scale": [],
+  "questions": [
+    "How will the scheduler avoid leaving a request waiting indefinitely?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export type Direction = \"up\" | \"down\";\nexport interface HallCall { readonly floor: number; readonly direction: Direction }\nexport interface CarState { readonly floor: number; readonly direction: Direction | \"idle\" }\n\n// Implement the exercise and add an example call.\n"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "title": "Encapsulation",
+  "track": "Low-level design",
+  "difficulty": "Easy",
+  "topics": [
+    "Encapsulation"
+  ],
+  "intro": "A community tool library tracks how many copies of a tool remain on the shelf.",
+  "requirements": [
+    "Keep inventory private and expose operations to borrow and return a copy. Prevent a negative count.",
+    "Trace two borrowers competing for the last copy, then a return."
+  ],
+  "scale": [],
+  "questions": [
+    "Can callers change the count through any public field or an object returned by the inventory?"
+  ],
+  "review": [
+    "I sketched the types and their relationships.",
+    "I traced the scenario through my design.",
+    "I can explain how my design handles the review question."
+  ],
+  "starter": {
+    "design.ts": "export class ToolInventory {\n  constructor(readonly toolId: string, private available: number) {}\n}\n\n// Implement the exercise and add an example call.\n"
+  }
+}
