@@ -86,3 +86,22 @@
 .ui-tab-list [role=tab][aria-selected=true] { color: var(--ds-text-selected, #0c66e4); }
 .ui-tab-list [role=tab][aria-selected=true]::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 0; height: 2px; background: var(--ds-border-selected, #0c66e4); }
 .ui-tab-list [role=tab]:focus-visible { outline: 2px solid var(--ds-border-focused, #388bff); outline-offset: -2px; border-radius: var(--ds-radius-small, 3px); }
+
+/* Modal dialog */
+.ui-modal { box-sizing: border-box; width: calc(100vw - 32px); max-height: calc(100vh - 120px); margin: 60px auto auto; padding: 0; border: 0; border-radius: var(--ds-radius-small, 3px); background: var(--ds-surface-overlay, #fff); color: var(--ds-text, #172b4d); box-shadow: var(--ds-shadow-overlay, 0 8px 12px #091e4226, 0 0 1px #091e424f); display: flex; flex-direction: column; overflow: hidden; }
+.ui-modal:not([open]) { display: none; }
+.ui-modal::backdrop { background: var(--ds-blanket, #091e427d); }
+.ui-modal:focus-visible { outline: 2px solid var(--ds-border-focused, #388bff); }
+.ui-modal-small { max-width: 400px; }
+.ui-modal-medium { max-width: 600px; }
+.ui-modal-large { max-width: 800px; }
+.ui-modal-x-large { max-width: 968px; }
+.ui-modal-header { display: flex; align-items: center; gap: var(--ds-space-100, 8px); padding: var(--ds-space-300, 24px) var(--ds-space-300, 24px) var(--ds-space-200, 16px); }
+.ui-modal-icon-danger { flex: none; color: var(--ds-icon-danger, #c9372c); }
+.ui-modal-icon-warning { flex: none; color: var(--ds-icon-warning, #e56910); }
+.ui-modal-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--ds-space-300, 24px); font: var(--ds-font-body, 400 14px/20px ui-sans-serif, sans-serif); }
+.ui-modal-body p { margin: 0; }
+.ui-modal-footer { display: flex; justify-content: flex-end; gap: var(--ds-space-100, 8px); padding: var(--ds-space-300, 24px); }
+@media (max-width: 680px) {
+  .ui-modal { width: 100vw; max-width: none; max-height: 100vh; height: 100vh; margin: 0; border-radius: 0; }
+}

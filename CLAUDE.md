@@ -23,10 +23,10 @@ Every page must look like part of one product, built on the Atlassian Design Sys
 
 ### Styling
 
-- Colors, radii, spacing, and fonts come from ADS tokens: `var(--ds-*, <light fallback>)`. No raw hex values except as a token fallback. `app/styles.css` maps tokens to short names (`--ink`, `--muted`, `--subtlest`, `--border`, `--surface`, `--raised`, `--blue`, `--blue-soft`, `--brand`); use those in page CSS.
-- `app/global.css` is generated from `@atlaskit/tokens`. Do not edit it; run `npm run tokens -w apps/frontend` after upgrading tokens.
-- Type scale: body 14px/20px, headings weight 653 via `Heading`. Spacing in multiples of 4px (8, 12, 16, 24, 32, 40). Radius 3–4px. Borders 1px `--border`; table headers get a 2px bottom border.
-- Page CSS goes in `app/styles.css`, grouped by page, with plain class names. Add a mobile rule (`max-width: 680px`) for any new layout; no horizontal scroll at phone width.
+- Colors, radii, and spacing come from ADS tokens: `var(--ds-*, <light fallback>)`. No raw hex values except as a token fallback. `app/css/styles.css` maps tokens to short names (`--ink`, `--muted`, `--subtlest`, `--border`, `--surface`, `--raised`, `--blue`, `--blue-soft`, `--brand`); use those in page CSS.
+- `app/css/global.css` is generated from `@atlaskit/tokens`. Do not edit it; run `npm run tokens -w apps/frontend` after upgrading tokens.
+- Typography uses Dev Labs font families in `app/css/typography.css`. Use Bricolage Grotesque for interface text and IBM Plex Mono for code. The UI follows the ADS size scale. Spacing in multiples of 4px (8, 12, 16, 24, 32, 40). Radius 3–4px. Borders 1px `--border`; table headers get a 2px bottom border.
+- Page CSS goes in `app/css/styles.css`, grouped by page, with plain class names. Add a mobile rule (`max-width: 680px`) for any new layout; no horizontal scroll at phone width.
 - Save CSS and TSX files as UTF-8. On Windows, do not rewrite files with Python's default `open()`; a non-UTF-8 byte makes Next.js drop the whole stylesheet. Use the editor tools or Node with `"utf8"`.
 
 ### Page patterns
@@ -42,4 +42,4 @@ Every page must look like part of one product, built on the Atlassian Design Sys
 - Write copy the way an Atlassian product does: sentence case, plain and specific, no marketing language or exclamation marks.
 - Use real data from `packages/shared/labs.ts`. No invented statistics, testimonials, or user counts.
 - Avoid the generic generated-site look: no gradients, glows, rows of icon cards, or decorative code snippets.
-- The home page has one brand band (`.home-band`): a flat `--ds-background-brand-boldest` background with the page header, a few facts derived from lab data, and a real diagram (`home-diagram.tsx`). Visual weight comes from showing real product content like this, not from decoration. Other pages use the plain page header.
+- The homepage opens with an editorial introduction and an interactive example based on an available lab. Keep the example usable with a keyboard and at phone widths.

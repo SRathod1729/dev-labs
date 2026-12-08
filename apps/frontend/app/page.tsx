@@ -1,93 +1,76 @@
-import { labs, plannedLabs, urlShortener } from '@dev-labs/shared/labs';
-import { HomeDiagram } from './home-diagram';
-import { LabBrowser } from './lab-browser';
-import { SiteHeader } from './site-header';
+import { auth } from '@clerk/nextjs/server';
+import { plannedLabs, urlShortener } from '@dev-labs/shared/labs';
+import { redirect } from 'next/navigation';
+import { clerkConfigured } from '../auth-config';
+import { ArrowDown, ArrowRight, ArrowUpRight, Braces, ClipboardCheck, Workflow } from 'lucide-react';
 import { Heading, LinkButton, Lozenge } from '../components';
+import { RedirectPreview } from './redirect-preview';
+import { SiteHeader } from './site-header';
 
-const order = [urlShortener.title, ...plannedLabs.filter(lab => lab.track === 'System design').map(lab => lab.title)];
+const labHref = `/labs/${urlShortener.slug}`;
 
-const workspace = [
-  ['Brief', 'Requirements, scale targets, and the follow-up questions for the exercise stay open beside your work, with a checklist for the final review.'],
-  ['Architecture canvas', 'An Excalidraw whiteboard with a component palette. Search for Redis, Postgres, Kafka, or a load balancer and drop it in as an editable node.'],
-  ['Interface editor', 'TypeScript starter files for the entities, repositories, and services. Fill in the contracts and download each file when you are done.'],
+const deliverables = [
+  { icon: Workflow, title: 'Map the request', description: 'Draw the path from the client to storage. Show where the system caches a result and what happens when it misses.' },
+  { icon: Braces, title: 'Define the contracts', description: 'Write the TypeScript interfaces that connect your service and repository. Make the inputs, outputs, and failure cases explicit.' },
+  { icon: ClipboardCheck, title: 'Defend the choices', description: 'Use the review checklist to explain how your design handles collisions, expiration, and traffic that grows over time.' },
 ];
 
-export default function Home() {
+export default async function Home() {
+  if (clerkConfigured() && (await auth()).userId) redirect('/dashboard');
   return <>
-    <SiteHeader active="home" />
-    <div className="home-band">
-      <header className="home-band-inner">
-        <div className="home-band-text">
-          <span className="eyebrow">System design · Low-level design</span>
-          <Heading size="xlarge" as="h1">Interview practice labs</Heading>
-          <p>Work through a design exercise end to end: diagram the system, write the interfaces, then review your answer.</p>
-          <div className="button-row">
-            <LinkButton appearance="primary" href={`/labs/${urlShortener.slug}`}>Start a lab</LinkButton>
-            <LinkButton className="on-dark" href="/labs">Lab catalog</LinkButton>
+    <SiteHeader />
+    <main className="practice-home">
+      <section className="practice-intro" aria-labelledby="home-heading">
+        <div className="practice-shell">
+          <p className="practice-kicker">Hands-on design interview prep</p>
+          <Heading size="xxlarge" as="h1" id="home-heading">How would you build it?</Heading>
+          <p className="practice-summary">Take a system design prompt from a rough sketch to a design you can explain. Work through it with a canvas, a TypeScript editor, and a review checklist.</p>
+          <div className="practice-actions">
+            <LinkButton appearance="primary" href={labHref} iconAfter={<ArrowRight size={16} aria-hidden />}>Start practicing</LinkButton>
+            <a className="practice-jump" href="#redirect-preview">Try an example <ArrowDown size={16} aria-hidden /></a>
           </div>
-          <dl className="band-facts">
-            <div><dt>{labs.length + plannedLabs.length}</dt><dd>labs planned</dd></div>
-            <div><dt>2</dt><dd>tracks</dd></div>
-            <div><dt>3</dt><dd>deliverables per lab</dd></div>
-          </dl>
-        </div>
-        <figure className="home-band-figure">
-          <HomeDiagram />
-          <figcaption>What you'll draw in the first lab</figcaption>
-        </figure>
-      </header>
-    </div>
-    <main className="home landing">
-
-      <section className="featured-lab" aria-labelledby="featured-heading">
-        <div className="featured-title">
-          <div>
-            <span className="eyebrow">Start here</span>
-            <Heading size="medium" as="h2" id="featured-heading">{urlShortener.title}</Heading>
-            <div className="lozenge-row">
-              <Lozenge appearance="success">{urlShortener.difficulty}</Lozenge>
-              <Lozenge>{urlShortener.track}</Lozenge>
-            </div>
-          </div>
-          <LinkButton appearance="primary" href={`/labs/${urlShortener.slug}`}>Open lab</LinkButton>
-        </div>
-        <p className="featured-intro">{urlShortener.intro}</p>
-        <div className="featured-columns">
-          <div><h3>Requirements</h3><ul>{urlShortener.requirements.map(item => <li key={item}>{item}</li>)}</ul></div>
-          <div><h3>Scale</h3><ul>{urlShortener.scale.map(item => <li key={item}>{item}</li>)}</ul></div>
-          <div><h3>Be ready to explain</h3><ul>{urlShortener.questions.map(item => <li key={item}>{item}</li>)}</ul></div>
         </div>
       </section>
 
-      <div className="landing-body">
-        <section aria-labelledby="labs-heading">
-          <div className="section-heading">
-            <Heading size="small" as="h2" id="labs-heading">All labs</Heading>
-            <span className="section-meta">{labs.length} available · {plannedLabs.length} coming soon</span>
+      <section className="practice-shell practice-example" id="redirect-preview" aria-labelledby="example-heading">
+        <div className="practice-example-frame">
+          <div className="practice-example-brief">
+            <div>
+              <p className="practice-kicker">Try a design decision</p>
+              <Heading size="large" as="h2" id="example-heading">Where should a redirect look first?</Heading>
+            </div>
+            <p>In a link shortener, the same link can be opened many times. Switch between a cache hit and a miss to see when the service needs the database.</p>
           </div>
-          <LabBrowser />
-        </section>
+          <RedirectPreview />
+        </div>
+      </section>
 
-        <aside className="details-panel">
-          <section aria-labelledby="details-heading">
-            <Heading size="small" as="h2" id="details-heading">In each lab</Heading>
-            <dl>
-              <dt>Deliverables</dt><dd>Architecture diagram, TypeScript interfaces, and a self-review checklist.</dd>
-              <dt>Saving</dt><dd>Work autosaves. Guest drafts stay in this browser; sign in to keep them on your account.</dd>
-              <dt>Export</dt><dd>PNG or Excalidraw file for the diagram, and each TypeScript file on its own.</dd>
-            </dl>
-          </section>
-          <section aria-labelledby="order-heading">
-            <Heading size="small" as="h2" id="order-heading">Suggested order</Heading>
-            <ol className="order-list">{order.map(title => <li key={title}>{title}</li>)}</ol>
-          </section>
-        </aside>
-      </div>
+      <section className="practice-shell practice-deliverables" aria-labelledby="practice-heading">
+        <Heading size="large" as="h2" id="practice-heading">What you leave with</Heading>
+        <ol>
+          {deliverables.map(({ icon: Icon, title, description }) => <li key={title}>
+            <Icon size={20} aria-hidden />
+            <Heading size="small" as="h3">{title}</Heading>
+            <p>{description}</p>
+          </li>)}
+        </ol>
+      </section>
 
-      <section className="workspace-section" aria-labelledby="workspace-heading">
-        <Heading size="medium" as="h2" id="workspace-heading">Inside the workspace</Heading>
-        <div className="workspace-columns">
-          {workspace.map(([title, text]) => <div key={title}><h3>{title}</h3><p>{text}</p></div>)}
+      <section className="practice-shell practice-library" aria-labelledby="library-heading">
+        <div>
+          <Heading size="large" as="h2" id="library-heading">Choose a prompt</Heading>
+          <p>Explore system design and low-level design exercises.</p>
+        </div>
+        <div className="practice-library-content">
+          <div className="practice-current-lab">
+            <div>
+              <Heading size="small" as="h3">{urlShortener.title}</Heading>
+              <div className="practice-topics"><Lozenge appearance="success">{urlShortener.difficulty}</Lozenge><span>{urlShortener.topics.join(' / ')}</span></div>
+            </div>
+            <LinkButton href={labHref} iconAfter={<ArrowUpRight size={16} aria-hidden />}>Open lab</LinkButton>
+          </div>
+          <p>{plannedLabs.length} more prompts on the roadmap</p>
+          <LinkButton appearance="subtle" href="/labs" iconAfter={<ArrowRight size={16} aria-hidden />}>Browse the lab catalog</LinkButton>
         </div>
       </section>
     </main>

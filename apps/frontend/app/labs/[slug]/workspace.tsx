@@ -3,12 +3,13 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, BookOpen, Check, ChevronDown, CircleAlert, Code2, Download, Layers3, PanelsTopLeft, PencilRuler, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, Check, ChevronRight, ChevronDown, CircleAlert, Code2, Download, Layers3, PencilRuler, X } from 'lucide-react';
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 import ComponentPalette from './component-palette';
 import type { ArchitectureComponent } from './components';
 import type { Lab } from '@dev-labs/shared/labs';
 import type { Draft, SavedDraft, Scene } from '../../../draft';
+import { BrandLink } from '../../brand-link';
 
 const Diagram = dynamic(() => import('./canvas'), { ssr: false, loading: () => <p className="loading">Loading canvas…</p> });
 const Editor = dynamic(() => import('./editor'), { ssr: false, loading: () => <p className="loading">Loading editor…</p> });
@@ -129,10 +130,13 @@ export default function Workspace({ lab, signedIn }: { lab: Lab; signedIn: boole
   const checked = draft?.review.filter(Boolean).length ?? 0;
   return <div className="workspace">
     <header className="workspace-bar">
-      <Link href="/" className="brand" aria-label="Dev Labs home"><PanelsTopLeft size={19} /><span>Dev Labs</span></Link>
-      <span className="bar-divider" />
-      <span className="path">System design</span><span className="path slash">/</span>
-      <h1>{lab.title}</h1>
+      <BrandLink />
+      <span className="bar-divider" aria-hidden />
+      <nav className="workspace-breadcrumb" aria-label="Lab breadcrumb">
+        <Link href="/labs" aria-label="Lab catalog" title="Lab catalog"><BookOpen size={16} aria-hidden /><span>Lab catalog</span></Link>
+        <ChevronRight size={14} aria-hidden />
+        <h1>{lab.title}</h1>
+      </nav>
       <span className={`save-status ${saveError ? 'save-error' : ''}`} role="status">
         {saveError ? <><CircleAlert size={15} /> Save failed</> : !draft ? 'Loading…' : dirty ? 'Saving…' : <><Check size={15} /> Saved</>}
       </span>

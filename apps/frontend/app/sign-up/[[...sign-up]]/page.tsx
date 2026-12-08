@@ -6,6 +6,6 @@ export const dynamic = 'force-dynamic';
 
 export default function SignUpPage() {
   return <><SiteHeader /><main className="auth-page">
-    {clerkConfigured() ? <SignUp path="/sign-up" signInUrl="/sign-in" fallbackRedirectUrl="/my-labs" /> : <AuthSetup />}
+    {clerkConfigured() ? <SignUp path="/sign-up" signInUrl="/sign-in" fallbackRedirectUrl="/dashboard" /> : <AuthSetup />}
   </main></>;
 }

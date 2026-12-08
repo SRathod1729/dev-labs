@@ -2,10 +2,13 @@ import { ClerkProvider } from '@clerk/nextjs';
 import { clerkConfigured } from '../auth-config';
 import type { Metadata } from 'next';
 import '@atlaskit/css-reset/dist/bundle.css';
-import './global.css';
+import './css/global.css';
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import './css/typography.css';
 import '../components/components.css';
 import '@excalidraw/excalidraw/index.css';
-import './styles.css';
+import './css/styles.css';
 
 export const metadata: Metadata = {
   title: { default: 'Dev Labs', template: '%s | Dev Labs' },
@@ -13,5 +16,5 @@ export const metadata: Metadata = {
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <html lang="en" data-color-mode="light" data-theme="light:light dark:dark spacing:spacing typography:typography shape:shape"><body>{clerkConfigured() ? <ClerkProvider signInUrl="/sign-in" signUpUrl="/sign-up" signInFallbackRedirectUrl="/my-labs" signUpFallbackRedirectUrl="/my-labs" afterSignOutUrl="/">{children}</ClerkProvider> : children}</body></html>;
+  return <html lang="en" data-color-mode="light" data-theme="light:light dark:dark spacing:spacing shape:shape"><body>{clerkConfigured() ? <ClerkProvider appearance={{ variables: { fontFamily: 'var(--font-dev-labs)' } }} signInUrl="/sign-in" signUpUrl="/sign-up" signInFallbackRedirectUrl="/dashboard" signUpFallbackRedirectUrl="/dashboard" afterSignOutUrl="/">{children}</ClerkProvider> : children}</body></html>;
 }

@@ -1,8 +1,10 @@
 'use client';
 
-import { CaptureUpdateAction, convertToExcalidrawElements, Excalidraw, exportToBlob, serializeAsJSON, viewportCoordsToSceneCoords } from '@excalidraw/excalidraw';
+import { CaptureUpdateAction, convertToExcalidrawElements, Excalidraw, exportToBlob, MainMenu, serializeAsJSON, viewportCoordsToSceneCoords } from '@excalidraw/excalidraw';
 import type { BinaryFileData, ExcalidrawImperativeAPI, ExcalidrawProps } from '@excalidraw/excalidraw/types';
-import { useRef } from 'react';
+import { Trash2 } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { Button, Modal } from '../../../components';
 import type { ArchitectureComponent } from './components';
 import type { Scene } from '../../../draft';
 
@@ -83,7 +85,7 @@ export async function insertComponent(api: ExcalidrawImperativeAPI, component: A
       { type: 'image', x: x + (width - iconSize) / 2, y, width: iconSize, height: iconSize,
         fileId: iconId, status: 'saved', scale: [1, 1], groupIds },
       { type: 'text', x, y: y + iconSize + 9, text: component.name, fontSize: 16,
-        strokeColor: '#253649', fontFamily: 3, groupIds },
+        strokeColor: '#172b4d', fontFamily: 6, groupIds },
     ]);
 
   const placedLabel = component.boundary ? label : { ...label, x: x + (width - label.width) / 2 };
@@ -116,11 +118,31 @@ export default function Diagram({ scene, onChange, onReady }: {
     last.current = fingerprint;
     onChange(next);
   };
-  return <Excalidraw
-    initialData={{ ...initial.current, appState: { gridSize: 20, gridModeEnabled: true } }}
+  const api = useRef<ExcalidrawImperativeAPI>(null);
+  const [confirmingClear, setConfirmingClear] = useState(false);
+  const clear = () => {
+    api.current?.updateScene({ elements: [], captureUpdate: CaptureUpdateAction.IMMEDIATELY });
+    setConfirmingClear(false);
+  };
+  return <><Excalidraw
+    initialData={{ ...initial.current, appState: { gridSize: 20, gridModeEnabled: true, currentItemFontFamily: 6, currentItemRoughness: 0 } }}
     onChange={change}
-    excalidrawAPI={onReady}
+    excalidrawAPI={instance => { api.current = instance; onReady(instance); }}
     theme="light"
-    UIOptions={{ canvasActions: { export: false, saveAsImage: false, saveToActiveFile: false, loadScene: false, toggleTheme: false } }}
-  />;
+    UIOptions={{ canvasActions: { export: false, saveAsImage: false, saveToActiveFile: false, loadScene: false, toggleTheme: false, changeViewBackgroundColor: false } }}
+  >
+    <MainMenu>
+      <MainMenu.DefaultItems.SearchMenu />
+      <MainMenu.DefaultItems.Help />
+      <MainMenu.Item icon={<Trash2 size={16} />} onSelect={() => setConfirmingClear(true)}>Clear canvas</MainMenu.Item>
+    </MainMenu>
+  </Excalidraw>
+  {confirmingClear && <Modal title="Clear canvas" appearance="danger" width="small" onClose={() => setConfirmingClear(false)}
+    actions={<>
+      <Button appearance="subtle" onClick={() => setConfirmingClear(false)} autoFocus>Cancel</Button>
+      <Button appearance="danger" onClick={clear}>Clear</Button>
+    </>}>
+    <p>This removes everything from the diagram. You can undo it with Ctrl+Z.</p>
+  </Modal>}
+  </>;
 }

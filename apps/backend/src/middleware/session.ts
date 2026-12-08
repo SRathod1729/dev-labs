@@ -22,11 +22,11 @@ export function createSessionMiddleware(clerkEnabled: boolean): RequestHandler {
         next();
         return;
       }
-      if (req.get('authorization') || /(?:^|;\s*)__session(?:_[^=;]+)?=/.test(req.headers.cookie ?? '')) {
-        res.status(401).json({ error: 'Your account session expired. Sign in again.' });
-        return;
-      }
+      const expired = req.get('authorization') || /(?:^|;\s*)__session(?:_[^=;]+)?=/.test(req.headers.cookie ?? '');
+      res.status(401).json({ error: expired ? 'Your account session expired. Sign in again.' : 'Sign in to continue.' });
+      return;
     }
+    // Browser-only guest drafts exist only when Clerk is not configured (local development).
     const cookie = req.headers.cookie?.match(/(?:^|;\s*)design_lab=([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?:;|$)/)?.[1];
     res.locals.owner = cookie ?? randomUUID();
     if (!cookie && req.method === 'GET') res.cookie('design_lab', res.locals.owner, {

@@ -1,24 +1,9 @@
-import { UserButton } from '@clerk/nextjs';
-import { auth } from '@clerk/nextjs/server';
-import { PanelsTopLeft } from 'lucide-react';
-import Link from 'next/link';
 import { clerkConfigured } from '../auth-config';
 import { LinkButton } from '../components';
+import { AccountNavigation, SiteNavigation, type NavigationPage } from './site-navigation';
 
-export async function SiteHeader({ active }: { active?: 'home' | 'labs' | 'my-labs' }) {
-  const user = clerkConfigured() ? (await auth()).userId : null;
-  return <header className="site-header">
-    <div className="site-nav">
-      <Link className="brand" href="/" aria-current={active === 'home' ? 'page' : undefined}><PanelsTopLeft size={20} /> Dev Labs</Link>
-      <nav aria-label="Main navigation">
-        <Link href="/labs" aria-current={active === 'labs' ? 'page' : undefined}>Lab catalog</Link>
-        {user && <Link href="/my-labs" aria-current={active === 'my-labs' ? 'page' : undefined}>My labs</Link>}
-      </nav>
-      <div className="account-links">
-        {user ? <UserButton /> : <><LinkButton appearance="subtle" href="/sign-in">Sign in</LinkButton><LinkButton appearance="primary" href="/sign-up">Create account</LinkButton></>}
-      </div>
-    </div>
-  </header>;
+export function SiteHeader({ active }: { active?: NavigationPage }) {
+  return clerkConfigured() ? <AccountNavigation active={active} /> : <SiteNavigation active={active} />;
 }
 
 export function AuthSetup() {
