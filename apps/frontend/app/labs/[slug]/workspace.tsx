@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { BookOpen, Check, ChevronRight, ChevronDown, CircleAlert, ClipboardCheck, Code2, Download, Layers3, PencilRuler, X } from 'lucide-react';
+import { BookOpen, Check, ChevronRight, ChevronDown, CircleAlert, Code2, Download, Layers3, PencilRuler, X } from 'lucide-react';
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 import ComponentPalette from './component-palette';
 import type { ArchitectureComponent } from './components';
@@ -11,7 +11,7 @@ import type { Lab } from '@dev-labs/shared/labs';
 import type { Draft, SavedDraft, Scene } from '../../../draft';
 import { BrandLink } from '../../brand-link';
 import { ThemeToggle } from '../../theme-toggle';
-import { Button, Heading, Lozenge, PaneDivider } from '../../../components';
+import { Button, Heading, Lozenge, PaneDivider, Tabs } from '../../../components';
 
 const Diagram = dynamic(() => import('./canvas'), { ssr: false, loading: () => <p className="loading">Loading canvas…</p> });
 const Editor = dynamic(() => import('./editor'), { ssr: false, loading: () => <p className="loading">Loading editor…</p> });
@@ -19,7 +19,6 @@ const Editor = dynamic(() => import('./editor'), { ssr: false, loading: () => <p
 const difficultyAppearance = { Easy: 'success', Medium: 'moved', Hard: 'removed' } as const;
 
 const problemPane = { initial: 38, min: 26, max: 56 };
-const reviewPane = { initial: 28, min: 18, max: 55 };
 
 function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'The draft service is unavailable.';
@@ -47,9 +46,8 @@ export default function Workspace({ lab }: { lab: Lab }) {
   const paletteToggle = useRef<HTMLButtonElement>(null);
   const [announcement, setAnnouncement] = useState('');
   const [brief, setBrief] = useState(true);
-  const [reviewOpen, setReviewOpen] = useState(true);
+  const [briefTab, setBriefTab] = useState(0);
   const [problemWidth, setProblemWidth] = useState(problemPane.initial);
-  const [reviewHeight, setReviewHeight] = useState(reviewPane.initial);
   const [file, setFile] = useState(() => lab.entryFile ?? Object.keys(lab.starter)[0]);
   const [diagramApi, setDiagramApi] = useState<ExcalidrawImperativeAPI | null>(null);
   const revision = useRef(0);
@@ -158,86 +156,25 @@ export default function Workspace({ lab }: { lab: Lab }) {
 
     {saveError && <div className="error-bar" role="alert">{saveError}<button onClick={() => setSaveError('')}>Retry save</button></div>}
     <main className={brief ? 'lab-layout' : 'lab-layout brief-closed'} style={{ '--problem-width': `${problemWidth}%` } as CSSProperties}>
-      {brief && <aside className="brief problem-panel" id="exercise-brief" aria-labelledby="problem-title">
-        <div className="problem-panel-heading">
-          <span><BookOpen size={16} aria-hidden /> Problem</span>
-          <Button appearance="subtle" spacing="compact" className="panel-icon" aria-label="Hide problem" onClick={() => setBrief(false)}
-            iconBefore={<X size={16} aria-hidden />} />
-        </div>
-        <div className="brief-body">
-          <div className="problem-title">
-            <p>{lab.track}</p>
-            <Heading size="large" as="h2" id="problem-title">{lab.title}</Heading>
-            <div className="problem-tags">
-              <Lozenge appearance={difficultyAppearance[lab.difficulty]}>{lab.difficulty}</Lozenge>
-              {lab.topics.filter(topic => topic !== lab.title).map(topic => <span key={topic}>{topic}</span>)}
-            </div>
-          </div>
-          <p className="brief-intro">{lab.intro}</p>
-          <section><Heading size="small" as="h3">Requirements</Heading><ul>{lab.requirements.map(item => <li key={item}>{item}</li>)}</ul></section>
-          {lab.scale.length > 0 && <section><Heading size="small" as="h3">Scale assumptions</Heading><ul>{lab.scale.map(item => <li key={item}>{item}</li>)}</ul></section>}
-        </div>
-      </aside>}
-
-      {brief && <PaneDivider orientation="vertical" label="Resize problem pane" controls="exercise-brief"
-        value={problemWidth} {...problemPane} onResize={setProblemWidth} />}
-
-      <div className={reviewOpen ? 'solution-stack' : 'solution-stack review-closed'} style={{ '--review-height': `${reviewHeight}%` } as CSSProperties}>
-        <section className="work-area problem-panel" aria-label="Lab workspace">
-          <div className="toolbar">
-            <div className="tab-group" aria-label="Design view">
-              {!brief && <button className="icon reveal" aria-label="Show problem" aria-controls="exercise-brief" onClick={() => setBrief(true)}><BookOpen size={17} /></button>}
-              <button className="tab" aria-pressed={tab === 'hld'} onClick={() => changeTab('hld')}><PencilRuler size={16} /> {isLld ? 'UML' : 'HLD'} <span>Canvas</span></button>
-              <button className="tab" aria-pressed={tab === 'lld'} onClick={() => changeTab('lld')}><Code2 size={16} /> {isLld ? 'TypeScript' : 'LLD'} <span>Editor</span></button>
-            </div>
-            {tab === 'hld' ? <div className="hld-actions"><button className="export-button component-toggle" ref={paletteToggle}
-              disabled={!diagramApi} aria-expanded={paletteOpen} aria-controls="hld-components" onClick={() => setPaletteOpen(open => !open)}>
-              <Layers3 size={15} /> Components
-            </button><details className="export-menu">
-              <summary aria-label="Export diagram"><Download size={15} /> <span>Export diagram</span> <ChevronDown size={13} /></summary>
-              <div className="menu-options">
-                <button disabled={!diagramApi || !hasElements} onClick={event => { event.currentTarget.closest('details')!.open = false; void exportWork('png'); }}>Download PNG</button>
-                <button disabled={!diagramApi} onClick={event => { event.currentTarget.closest('details')!.open = false; void exportWork('excalidraw'); }}>Download Excalidraw file</button>
-                {!hasElements && <small>Draw a shape to enable PNG export.</small>}
+      {brief && <aside className="brief problem-panel" id="exercise-brief" aria-label="Problem and design review">
+        <Tabs id="exercise-details" tabs={['Problem', 'Design review']} selected={briefTab} onChange={setBriefTab}>
+          {briefTab === 0 ? <div className="brief-body">
+            <div className="problem-title">
+              <p>{lab.track}</p>
+              <Heading size="large" as="h2" id="problem-title">{lab.title}</Heading>
+              <div className="problem-tags">
+                <Lozenge appearance={difficultyAppearance[lab.difficulty]}>{lab.difficulty}</Lozenge>
+                {lab.topics.filter(topic => topic !== lab.title).map(topic => <span key={topic}>{topic}</span>)}
               </div>
-            </details></div> : <button className="export-button" disabled={!draft} onClick={() => void exportWork('snippet')}><Download size={15} /> <span>Download file</span></button>}
-          </div>
-          {exportError && <p className="error-bar" role="alert">{exportError}</p>}
-          {loadError && <div className="loading" role="alert">{loadError} <button onClick={() => void load()}>Retry</button></div>}
-          {!draft && !loadError && <p className="loading">Loading draft…</p>}
-          {draft && <div className="hld-layout" hidden={tab !== 'hld'}>
-            <div className="drawing-area">
-              <Diagram scene={draft.scene} onChange={setScene} onReady={setDiagramApi} />
-              {!hasElements && <p className="canvas-instruction">{isLld ? 'Sketch your classes first, then draw the calls in the scenario.' : 'Pick a component or draw your own. Connect elements with arrows.'}</p>}
             </div>
-            {paletteOpen && <ComponentPalette onClose={closePalette} onInsert={component => void addComponent(component)} />}
-            <span className="sr-only" role="status">{announcement}</span>
-          </div>}
-          {draft && tab === 'lld' && <div className="ll-area">
-            <nav className="files" aria-label="TypeScript files">{Object.keys(lab.starter).map(name => (
-              <button key={name} aria-pressed={file === name} onClick={() => setFile(name)}><span>TS</span>{name}</button>
-            ))}</nav>
-            <div className="editor"><Editor file={file} key={file} value={draft.snippets[file]} onChange={value =>
-              setDraft(current => current && { ...current, snippets: { ...current.snippets, [file]: value } })} /></div>
-          </div>}
-        </section>
-
-        {reviewOpen && <PaneDivider orientation="horizontal" label="Resize design review" controls="design-review-panel"
-          value={reviewHeight} {...reviewPane} onResize={setReviewHeight} />}
-
-        <section className="problem-panel review-panel" id="design-review-panel" aria-labelledby="review-heading">
-          <div className="problem-panel-heading">
-            <h2 id="review-heading"><ClipboardCheck size={16} aria-hidden /> Design review</h2>
-            <div className="review-controls">
+            <p className="brief-intro">{lab.intro}</p>
+            <section><Heading size="small" as="h3">Requirements</Heading><ul>{lab.requirements.map(item => <li key={item}>{item}</li>)}</ul></section>
+            {lab.scale.length > 0 && <section><Heading size="small" as="h3">Scale assumptions</Heading><ul>{lab.scale.map(item => <li key={item}>{item}</li>)}</ul></section>}
+          </div> : <div className="brief-body review-body">
+            <div className="review-heading">
+              <Heading size="medium" as="h2">Design review</Heading>
               <span className="review-progress">{checked} of {lab.review.length} checked</span>
-              <Button appearance="subtle" spacing="compact" className="panel-icon"
-                aria-expanded={reviewOpen} aria-controls="design-review-body"
-                aria-label={reviewOpen ? 'Collapse design review' : 'Expand design review'}
-                iconBefore={<ChevronDown size={16} className={reviewOpen ? 'review-chevron-open' : undefined} aria-hidden />}
-                onClick={() => setReviewOpen(open => !open)} />
             </div>
-          </div>
-          <div className="review-body" id="design-review-body" hidden={!reviewOpen}>
             {lab.questions.length > 0 && <section>
               <Heading size="xsmall" as="h3">Questions to consider</Heading>
               <ul>{lab.questions.map(item => <li key={item}>{item}</li>)}</ul>
@@ -250,9 +187,53 @@ export default function Workspace({ lab }: { lab: Lab }) {
                   setDraft(current => current && { ...current, review: current.review.map((value, key) => key === index ? selected : value) });
                 }} />{item}</label>)}
             </section>
+          </div>}
+        </Tabs>
+        <Button appearance="subtle" spacing="compact" className="panel-icon" aria-label="Hide problem panel"
+          onClick={() => setBrief(false)} iconBefore={<X size={16} aria-hidden />} />
+      </aside>}
+
+      {brief && <PaneDivider orientation="vertical" label="Resize problem pane" controls="exercise-brief"
+        value={problemWidth} {...problemPane} onResize={setProblemWidth} />}
+
+      <section className="work-area problem-panel" aria-label="Lab workspace">
+        <div className="toolbar">
+          <div className="tab-group" aria-label="Design view">
+            {!brief && <button className="icon reveal" aria-label="Show problem" aria-controls="exercise-brief" onClick={() => setBrief(true)}><BookOpen size={17} /></button>}
+            <button className="tab" aria-pressed={tab === 'hld'} onClick={() => changeTab('hld')}><PencilRuler size={16} /> {isLld ? 'UML' : 'HLD'} <span>Canvas</span></button>
+            <button className="tab" aria-pressed={tab === 'lld'} onClick={() => changeTab('lld')}><Code2 size={16} /> {isLld ? 'TypeScript' : 'LLD'} <span>Editor</span></button>
           </div>
-        </section>
-      </div>
+          {tab === 'hld' ? <div className="hld-actions"><button className="export-button component-toggle" ref={paletteToggle}
+            disabled={!diagramApi} aria-expanded={paletteOpen} aria-controls="hld-components" onClick={() => setPaletteOpen(open => !open)}>
+            <Layers3 size={15} /> Components
+          </button><details className="export-menu">
+            <summary aria-label="Export diagram"><Download size={15} /> <span>Export diagram</span> <ChevronDown size={13} /></summary>
+            <div className="menu-options">
+              <button disabled={!diagramApi || !hasElements} onClick={event => { event.currentTarget.closest('details')!.open = false; void exportWork('png'); }}>Download PNG</button>
+              <button disabled={!diagramApi} onClick={event => { event.currentTarget.closest('details')!.open = false; void exportWork('excalidraw'); }}>Download Excalidraw file</button>
+              {!hasElements && <small>Draw a shape to enable PNG export.</small>}
+            </div>
+          </details></div> : <button className="export-button" disabled={!draft} onClick={() => void exportWork('snippet')}><Download size={15} /> <span>Download file</span></button>}
+        </div>
+        {exportError && <p className="error-bar" role="alert">{exportError}</p>}
+        {loadError && <div className="loading" role="alert">{loadError} <button onClick={() => void load()}>Retry</button></div>}
+        {!draft && !loadError && <p className="loading">Loading draft…</p>}
+        {draft && <div className="hld-layout" hidden={tab !== 'hld'}>
+          <div className="drawing-area">
+            <Diagram scene={draft.scene} onChange={setScene} onReady={setDiagramApi} />
+            {!hasElements && <p className="canvas-instruction">{isLld ? 'Sketch your classes first, then draw the calls in the scenario.' : 'Pick a component or draw your own. Connect elements with arrows.'}</p>}
+          </div>
+          {paletteOpen && <ComponentPalette onClose={closePalette} onInsert={component => void addComponent(component)} />}
+          <span className="sr-only" role="status">{announcement}</span>
+        </div>}
+        {draft && tab === 'lld' && <div className="ll-area">
+          <nav className="files" aria-label="TypeScript files">{Object.keys(lab.starter).map(name => (
+            <button key={name} aria-pressed={file === name} onClick={() => setFile(name)}><span>TS</span>{name}</button>
+          ))}</nav>
+          <div className="editor"><Editor file={file} key={file} value={draft.snippets[file]} onChange={value =>
+            setDraft(current => current && { ...current, snippets: { ...current.snippets, [file]: value } })} /></div>
+        </div>}
+      </section>
     </main>
   </div>;
 }
