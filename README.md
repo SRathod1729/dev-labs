@@ -28,3 +28,9 @@ Guest drafts are attached to a private browser cookie. Clearing that cookie or c
 Create a Clerk application and set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` in the root `.env`. Set `CLERK_AUTHORIZED_ORIGINS` to the exact frontend origins, including the HTTPS preview origin if used. Build again after changing the keys.
 
 Signed-in learners can use **My labs** to resume drafts across browsers. Guest drafts are stored separately in the original browser. To reuse a guest diagram or snippet later, export it before switching to the account workspace. When Clerk keys are absent, the lab remains available in guest mode.
+
+## HLD components
+
+Open **Components** in the HLD toolbar. Search by name or alias, such as `Redis`, `Postgres`, or `Kafka`, or filter by category. Selecting a component inserts an editable Excalidraw node with a label. Connect nodes with Excalidraw arrows and use native undo as you work.
+
+The vendor-neutral catalog draws on [C4 abstractions](https://c4model.com/abstractions), the [AWS architecture icon categories](https://aws.amazon.com/architecture/icons/), and Microsoft’s [architecture styles](https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/) and [cloud design patterns](https://learn.microsoft.com/en-us/azure/architecture/patterns/).

@@ -3,8 +3,10 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, BookOpen, Check, ChevronDown, CircleAlert, Code2, Download, PanelsTopLeft, PencilRuler, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, Check, ChevronDown, CircleAlert, Code2, Download, Layers3, PanelsTopLeft, PencilRuler, X } from 'lucide-react';
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
+import ComponentPalette from './component-palette';
+import type { ArchitectureComponent } from './components';
 import type { Lab } from '../../../../shared/labs';
 import type { Draft, SavedDraft, Scene } from '../../../draft';
 
@@ -30,6 +32,9 @@ export default function Workspace({ lab, signedIn }: { lab: Lab; signedIn: boole
   const [loadError, setLoadError] = useState('');
   const [exportError, setExportError] = useState('');
   const [tab, setTab] = useState<'hld' | 'lld'>('hld');
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const paletteToggle = useRef<HTMLButtonElement>(null);
+  const [announcement, setAnnouncement] = useState('');
   const [brief, setBrief] = useState(true);
   const [file, setFile] = useState('link-service.ts');
   const [diagramApi, setDiagramApi] = useState<ExcalidrawImperativeAPI | null>(null);
@@ -88,6 +93,19 @@ export default function Workspace({ lab, signedIn }: { lab: Lab; signedIn: boole
     setExportError('');
   }
 
+  function closePalette() {
+    setPaletteOpen(false);
+    paletteToggle.current?.focus();
+  }
+
+  async function addComponent(component: ArchitectureComponent) {
+    if (!diagramApi) return;
+    const { insertComponent } = await import('./canvas');
+    insertComponent(diagramApi, component);
+    setAnnouncement(`${component.name} added to the canvas.`);
+    if (window.matchMedia('(max-width: 850px)').matches) closePalette();
+  }
+
   async function exportWork(format: 'png' | 'excalidraw' | 'snippet') {
     setExportError('');
     try {
@@ -142,21 +160,28 @@ export default function Workspace({ lab, signedIn }: { lab: Lab; signedIn: boole
             <button className="tab" aria-pressed={tab === 'hld'} onClick={() => changeTab('hld')}><PencilRuler size={16} /> HLD <span>Canvas</span></button>
             <button className="tab" aria-pressed={tab === 'lld'} onClick={() => changeTab('lld')}><Code2 size={16} /> LLD <span>Editor</span></button>
           </div>
-          {tab === 'hld' ? <details className="export-menu">
-            <summary><Download size={15} /> <span>Export diagram</span> <ChevronDown size={13} /></summary>
+          {tab === 'hld' ? <div className="hld-actions"><button className="export-button component-toggle" ref={paletteToggle}
+            disabled={!diagramApi} aria-expanded={paletteOpen} aria-controls="hld-components" onClick={() => setPaletteOpen(open => !open)}>
+            <Layers3 size={15} /> Components
+          </button><details className="export-menu">
+            <summary aria-label="Export diagram"><Download size={15} /> <span>Export diagram</span> <ChevronDown size={13} /></summary>
             <div className="menu-options">
               <button disabled={!diagramApi || !hasElements} onClick={event => { event.currentTarget.closest('details')!.open = false; void exportWork('png'); }}>Download PNG</button>
               <button disabled={!diagramApi} onClick={event => { event.currentTarget.closest('details')!.open = false; void exportWork('excalidraw'); }}>Download Excalidraw file</button>
               {!hasElements && <small>Draw a shape to enable PNG export.</small>}
             </div>
-          </details> : <button className="export-button" disabled={!draft} onClick={() => void exportWork('snippet')}><Download size={15} /> <span>Download file</span></button>}
+          </details></div> : <button className="export-button" disabled={!draft} onClick={() => void exportWork('snippet')}><Download size={15} /> <span>Download file</span></button>}
         </div>
         {exportError && <p className="error-bar" role="alert">{exportError}</p>}
         {loadError && <div className="loading" role="alert">{loadError} <button onClick={() => void load()}>Retry</button></div>}
         {!draft && !loadError && <p className="loading">Loading draft…</p>}
-        {draft && <div className="drawing-area" hidden={tab !== 'hld'}>
-          <Diagram scene={draft.scene} onChange={setScene} onReady={setDiagramApi} />
-          {!hasElements && <p className="canvas-instruction">Use a rectangle for a service and an arrow for a request.</p>}
+        {draft && <div className="hld-layout" hidden={tab !== 'hld'}>
+          <div className="drawing-area">
+            <Diagram scene={draft.scene} onChange={setScene} onReady={setDiagramApi} />
+            {!hasElements && <p className="canvas-instruction">Pick a component or draw your own. Connect elements with arrows.</p>}
+          </div>
+          {paletteOpen && <ComponentPalette onClose={closePalette} onInsert={component => void addComponent(component)} />}
+          <span className="sr-only" role="status">{announcement}</span>
         </div>}
         {draft && tab === 'lld' && <div className="ll-area">
           <nav className="files" aria-label="TypeScript files">{Object.keys(lab.starter).map(name => (
