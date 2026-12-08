@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { Router } from 'express';
-import { labs } from '@dev-labs/shared/labs';
+import { languageIds, labs, starterFiles } from '@dev-labs/shared/labs';
 import type { SessionLocals } from '../middleware/session.ts';
 import type { DraftRepository } from './repository.ts';
 import { draftPayload } from './schema.ts';
@@ -61,11 +61,13 @@ export function createDraftRouter(drafts: DraftRepository) {
       return;
     }
 
+    // The lab's TypeScript files are always present; other languages add only their own starter files.
+    const allowed = new Set(languageIds.flatMap(id => Object.keys(starterFiles(lab, id))));
     const files = Object.keys(draft.snippets);
     if (
       draft.review.length !== lab.review.length ||
-      files.length !== Object.keys(lab.starter).length ||
-      !files.every(file => Object.hasOwn(lab.starter, file))
+      !Object.keys(lab.starter).every(file => Object.hasOwn(draft.snippets, file)) ||
+      !files.every(file => allowed.has(file))
     ) {
       res.status(400).json({ error: 'This draft does not match the exercise.' });
       return;

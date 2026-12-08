@@ -1,3 +1,4 @@
+import { languageIds } from '@dev-labs/shared/labs';
 import { z } from 'zod';
 
 export const draftPayload = z.object({
@@ -10,6 +11,7 @@ export const draftPayload = z.object({
     }),
     snippets: z.record(z.string(), z.string().max(100000)),
     review: z.array(z.boolean()),
+    language: z.enum(languageIds).optional(),
   }),
 });
 

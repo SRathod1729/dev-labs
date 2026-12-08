@@ -24,7 +24,7 @@ export default async function Home() {
       <section className="practice-shell practice-intro" aria-labelledby="home-heading">
         <span className="ui-eyebrow">Design interview practice</span>
         <Heading size="xxlarge" as="h1" id="home-heading">How would you build it?</Heading>
-        <p className="practice-summary">Take a system design prompt from a rough sketch to a design you can explain. Work through it with a canvas, a TypeScript editor, and a review checklist.</p>
+        <p className="practice-summary">Take a system design prompt from a rough sketch to a design you can explain. Work through it with a canvas, a code editor in the language you choose, and a review checklist.</p>
         <div className="practice-actions">
           <LinkButton appearance="primary" href={labHref} iconAfter={<ArrowRight size={16} aria-hidden />}>Start practicing</LinkButton>
           <a className="practice-jump" href="#redirect-preview">Try an example <ArrowDown size={16} aria-hidden /></a>

@@ -3,15 +3,16 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { BookOpen, Check, ChevronRight, ChevronDown, CircleAlert, Code2, Download, Layers3, PencilRuler, X } from 'lucide-react';
+import { AlignLeft, BookOpen, Check, ChevronRight, ChevronDown, CircleAlert, Code2, Download, Layers3, PencilRuler, X } from 'lucide-react';
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 import ComponentPalette from './component-palette';
 import type { ArchitectureComponent } from './components';
-import type { Lab } from '@dev-labs/shared/labs';
+import { fileName, findLanguage, languages, starterFiles, type Lab, type LanguageId } from '@dev-labs/shared/labs';
+import type { CodeEditor } from './editor';
 import type { Draft, SavedDraft, Scene } from '../../../draft';
 import { BrandLink } from '../../brand-link';
 import { ThemeToggle } from '../../theme-toggle';
-import { Button, Heading, Lozenge, PaneDivider, Tabs } from '../../../components';
+import { Button, Heading, Lozenge, PaneDivider, Select, Tabs } from '../../../components';
 
 const Diagram = dynamic(() => import('./canvas'), { ssr: false, loading: () => <p className="loading">Loading canvas…</p> });
 const Editor = dynamic(() => import('./editor'), { ssr: false, loading: () => <p className="loading">Loading editor…</p> });
@@ -50,6 +51,10 @@ export default function Workspace({ lab }: { lab: Lab }) {
   const [problemWidth, setProblemWidth] = useState(problemPane.initial);
   const [file, setFile] = useState(() => lab.entryFile ?? Object.keys(lab.starter)[0]);
   const [diagramApi, setDiagramApi] = useState<ExcalidrawImperativeAPI | null>(null);
+  const [codeEditor, setCodeEditor] = useState<CodeEditor | null>(null);
+  const language = findLanguage(draft?.language);
+  const files = Object.keys(starterFiles(lab, language.id));
+  const activeFile = files.includes(file) ? file : files[0];
   const revision = useRef(0);
   const scope = useRef('');
   const initialRequest = useRef<Promise<SavedDraft> | null>(null);
@@ -105,6 +110,13 @@ export default function Workspace({ lab }: { lab: Lab }) {
     setExportError('');
   }
 
+  // Switching keeps every language's files in the draft, so switching back restores earlier work.
+  function changeLanguage(next: LanguageId) {
+    const starter = starterFiles(lab, next);
+    setDraft(current => current && { ...current, language: next, snippets: { ...starter, ...current.snippets } });
+    setFile(next === 'typescript' ? lab.entryFile ?? Object.keys(starter)[0] : Object.keys(starter)[0]);
+  }
+
   function closePalette() {
     setPaletteOpen(false);
     paletteToggle.current?.focus();
@@ -128,7 +140,7 @@ export default function Workspace({ lab }: { lab: Lab }) {
     try {
       const { download, exportDiagram } = await import('./canvas');
       if (format === 'snippet' && draft) {
-        download(new Blob([draft.snippets[file]], { type: 'text/plain;charset=utf-8' }), file);
+        download(new Blob([draft.snippets[activeFile]], { type: 'text/plain;charset=utf-8' }), fileName(activeFile));
       } else if (format !== 'snippet' && diagramApi) {
         await exportDiagram(diagramApi, format, lab.slug);
       }
@@ -201,7 +213,7 @@ export default function Workspace({ lab }: { lab: Lab }) {
           <div className="tab-group" aria-label="Design view">
             {!brief && <button className="icon reveal" aria-label="Show problem" aria-controls="exercise-brief" onClick={() => setBrief(true)}><BookOpen size={17} /></button>}
             <button className="tab" aria-pressed={tab === 'hld'} onClick={() => changeTab('hld')}><PencilRuler size={16} /> {isLld ? 'UML' : 'HLD'} <span>Canvas</span></button>
-            <button className="tab" aria-pressed={tab === 'lld'} onClick={() => changeTab('lld')}><Code2 size={16} /> {isLld ? 'TypeScript' : 'LLD'} <span>Editor</span></button>
+            <button className="tab" aria-pressed={tab === 'lld'} onClick={() => changeTab('lld')}><Code2 size={16} /> {isLld ? 'Code' : 'LLD'} <span>Editor</span></button>
           </div>
           {tab === 'hld' ? <div className="hld-actions"><button className="export-button component-toggle" ref={paletteToggle}
             disabled={!diagramApi} aria-expanded={paletteOpen} aria-controls="hld-components" onClick={() => setPaletteOpen(open => !open)}>
@@ -213,7 +225,15 @@ export default function Workspace({ lab }: { lab: Lab }) {
               <button disabled={!diagramApi} onClick={event => { event.currentTarget.closest('details')!.open = false; void exportWork('excalidraw'); }}>Download Excalidraw file</button>
               {!hasElements && <small>Draw a shape to enable PNG export.</small>}
             </div>
-          </details></div> : <button className="export-button" disabled={!draft} onClick={() => void exportWork('snippet')}><Download size={15} /> <span>Download file</span></button>}
+          </details></div> : <div className="code-actions">
+            <Select className="language-select" isCompact aria-label="Language" disabled={!draft}
+              options={languages.map(({ id, label }) => ({ value: id, label }))} value={language.id}
+              onChange={id => id && changeLanguage(id as LanguageId)} />
+            <Button spacing="compact" iconBefore={<AlignLeft size={16} aria-hidden />} isDisabled={!codeEditor || !language.formattable}
+              title={language.formattable ? 'Format document (Shift+Alt+F)' : `Formatting is available for TypeScript and JavaScript`}
+              onClick={() => void codeEditor?.getAction('editor.action.formatDocument')?.run()}><span>Format</span></Button>
+            <Button spacing="compact" iconBefore={<Download size={16} aria-hidden />} isDisabled={!draft} onClick={() => void exportWork('snippet')}><span>Download</span></Button>
+          </div>}
         </div>
         {exportError && <p className="error-bar" role="alert">{exportError}</p>}
         {loadError && <div className="loading" role="alert">{loadError} <button onClick={() => void load()}>Retry</button></div>}
@@ -227,11 +247,12 @@ export default function Workspace({ lab }: { lab: Lab }) {
           <span className="sr-only" role="status">{announcement}</span>
         </div>}
         {draft && tab === 'lld' && <div className="ll-area">
-          <nav className="files" aria-label="TypeScript files">{Object.keys(lab.starter).map(name => (
-            <button key={name} aria-pressed={file === name} onClick={() => setFile(name)}><span>TS</span>{name}</button>
+          <nav className="files" aria-label={`${language.label} files`}>{files.map(name => (
+            <button key={name} aria-pressed={activeFile === name} onClick={() => setFile(name)}><span>{language.short}</span>{fileName(name)}</button>
           ))}</nav>
-          <div className="editor"><Editor file={file} key={file} value={draft.snippets[file]} onChange={value =>
-            setDraft(current => current && { ...current, snippets: { ...current.snippets, [file]: value } })} /></div>
+          <div className="editor"><Editor file={activeFile} language={language.editor} value={draft.snippets[activeFile] ?? ''}
+            onReady={setCodeEditor} onChange={value =>
+              setDraft(current => current && { ...current, snippets: { ...current.snippets, [activeFile]: value } })} /></div>
         </div>}
       </section>
     </main>

@@ -3,6 +3,7 @@ import { lldLabs } from './lld.ts';
 
 export type { Lab } from './lab.ts';
 export { lldLabs, lldModules } from './lld.ts';
+export { languages, languageIds, findLanguage, fileName, starterFiles, type Language, type LanguageId } from './languages.ts';
 
 export const urlShortener = {
   slug: 'url-shortener',
