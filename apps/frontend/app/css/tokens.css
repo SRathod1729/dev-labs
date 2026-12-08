@@ -68,6 +68,11 @@
   --dl-color-info: #0f766e;
   --dl-color-info-soft: #e2f0ed;
 
+  /* Logo cube faces: lit top, mid left, shaded right */
+  --dl-color-logo-top: #2dd4bf;
+  --dl-color-logo-left: #0f766e;
+  --dl-color-logo-right: #115e59;
+
   /* Elevation */
   --dl-shadow-raised: 0 1px 2px #1d1c1a14;
   --dl-shadow-overlay: 0 12px 32px #1d1c1a29, 0 0 0 1px #1d1c1a14;
@@ -111,6 +116,10 @@
   --dl-color-danger-soft: #f07a661f;
   --dl-color-info: #2dd4bf;
   --dl-color-info-soft: #2dd4bf1f;
+
+  --dl-color-logo-top: #5eead4;
+  --dl-color-logo-left: #14b8a6;
+  --dl-color-logo-right: #0f766e;
 
   --dl-shadow-raised: 0 1px 2px #00000066;
   --dl-shadow-overlay: 0 12px 32px #000000a6, 0 0 0 1px #ecebe61a;
