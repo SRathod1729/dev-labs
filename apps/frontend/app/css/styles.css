@@ -126,6 +126,13 @@ button:disabled { cursor: default; opacity: .5; }
 .drawing-area, .ll-area { flex: 1; position: relative; min-height: 0; }
 .drawing-area { background: var(--raised); }
 .drawing-area > .excalidraw { position: absolute; inset: 0; }
+.canvas-help { display: grid; gap: 20px; color: var(--muted); }
+.canvas-help-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.canvas-help-shortcuts dl { margin: 8px 0 0; border-top: 1px solid var(--border); }
+.canvas-help-shortcuts dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.canvas-help-shortcuts dd { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; }
+.canvas-help-shortcuts kbd { padding: 2px 4px; border: 1px solid var(--border); border-radius: var(--ds-radius-small, 4px); color: var(--ink); background: var(--surface); font-size: 11px; }
+@media (max-width: 620px) { .canvas-help-shortcuts { grid-template-columns: minmax(0, 1fr); } }
 .canvas-instruction { position: absolute; pointer-events: none; left: 50%; transform: translateX(-50%); top: 52%; width: max-content; max-width: 70%; background: var(--raised); border: 1px solid var(--border); color: var(--muted); border-radius: 5px; padding: 7px 10px; margin: 0; font-size: 12px; text-align: center; }
 .ll-area { display: flex; flex-direction: column; background: var(--raised); }
 .files { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--border); background: var(--surface); }

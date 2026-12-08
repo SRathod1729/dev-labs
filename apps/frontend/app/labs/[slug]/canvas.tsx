@@ -2,12 +2,13 @@
 
 import { CaptureUpdateAction, convertToExcalidrawElements, Excalidraw, exportToBlob, MainMenu, serializeAsJSON, viewportCoordsToSceneCoords } from '@excalidraw/excalidraw';
 import type { BinaryFileData, ExcalidrawImperativeAPI, ExcalidrawProps } from '@excalidraw/excalidraw/types';
-import { Trash2 } from 'lucide-react';
+import { CircleHelp, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Button, Modal } from '../../../components';
 import type { ArchitectureComponent } from './components';
 import type { Scene } from '../../../draft';
 import { useTheme } from '../../theme-toggle';
+import { CanvasHelp } from './canvas-help';
 
 export function download(file: Blob, name: string) {
   const url = URL.createObjectURL(file);
@@ -113,14 +114,20 @@ export default function Diagram({ scene, onChange, onReady }: {
   const theme = useTheme();
   const initial = useRef(scene);
   const last = useRef(signature(scene));
-  const change: NonNullable<ExcalidrawProps['onChange']> = (elements, _appState, files) => {
+  const api = useRef<ExcalidrawImperativeAPI>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const change: NonNullable<ExcalidrawProps['onChange']> = (elements, appState, files) => {
+    // Route built-in shortcuts and command-menu help to the Dev Labs dialog.
+    if (appState.openDialog?.name === 'help') {
+      api.current?.updateScene({ appState: { openDialog: null }, captureUpdate: CaptureUpdateAction.NEVER });
+      setHelpOpen(true);
+    }
     const next = { elements, files };
     const fingerprint = signature(next);
     if (fingerprint === last.current) return;
     last.current = fingerprint;
     onChange(next);
   };
-  const api = useRef<ExcalidrawImperativeAPI>(null);
   const [confirmingClear, setConfirmingClear] = useState(false);
   const clear = () => {
     api.current?.updateScene({ elements: [], captureUpdate: CaptureUpdateAction.IMMEDIATELY });
@@ -135,10 +142,11 @@ export default function Diagram({ scene, onChange, onReady }: {
   >
     <MainMenu>
       <MainMenu.DefaultItems.SearchMenu />
-      <MainMenu.DefaultItems.Help />
+      <MainMenu.Item icon={<CircleHelp size={16} />} shortcut="?" onSelect={() => setHelpOpen(true)}>Canvas help</MainMenu.Item>
       <MainMenu.Item icon={<Trash2 size={16} />} onSelect={() => setConfirmingClear(true)}>Clear canvas</MainMenu.Item>
     </MainMenu>
   </Excalidraw>
+  {helpOpen && <CanvasHelp onClose={() => setHelpOpen(false)} />}
   {confirmingClear && <Modal title="Clear canvas" appearance="danger" width="small" onClose={() => setConfirmingClear(false)}
     actions={<>
       <Button appearance="subtle" onClick={() => setConfirmingClear(false)} autoFocus>Cancel</Button>
