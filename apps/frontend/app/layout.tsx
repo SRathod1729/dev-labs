@@ -1,8 +1,9 @@
 import { ClerkProvider } from '@clerk/nextjs';
 import { clerkConfigured } from '../auth-config';
-import { token } from '@atlaskit/tokens';
-import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
+import '@atlaskit/css-reset/dist/bundle.css';
+import './global.css';
+import '../components/components.css';
 import '@excalidraw/excalidraw/index.css';
 import './styles.css';
 
@@ -12,10 +13,5 @@ export const metadata: Metadata = {
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  const theme = {
-    '--lab-focus': token('color.border.focused', '#388bff'),
-    '--lab-selected-surface': token('color.background.selected', '#e8f0ff'),
-    '--lab-selected-text': token('color.text.selected', '#1c58c0'),
-  } as CSSProperties;
-  return <html lang="en"><body style={theme}>{clerkConfigured() ? <ClerkProvider signInUrl="/sign-in" signUpUrl="/sign-up" signInFallbackRedirectUrl="/my-labs" signUpFallbackRedirectUrl="/my-labs" afterSignOutUrl="/">{children}</ClerkProvider> : children}</body></html>;
+  return <html lang="en" data-color-mode="light" data-theme="light:light dark:dark spacing:spacing typography:typography shape:shape"><body>{clerkConfigured() ? <ClerkProvider signInUrl="/sign-in" signUpUrl="/sign-up" signInFallbackRedirectUrl="/my-labs" signUpFallbackRedirectUrl="/my-labs" afterSignOutUrl="/">{children}</ClerkProvider> : children}</body></html>;
 }

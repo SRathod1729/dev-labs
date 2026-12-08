@@ -1,6 +1,9 @@
 export const urlShortener = {
   slug: 'url-shortener',
   title: 'Design a URL shortener',
+  track: 'System design' as const,
+  difficulty: 'Easy' as const,
+  topics: ['Hashing', 'Caching', 'Read-heavy traffic'],
   intro: 'Design a service that turns long URLs into short, shareable links and redirects visitors to their original destinations.',
   requirements: [
     'Accept an HTTP or HTTPS URL and return a unique short link.',
@@ -25,4 +28,13 @@ export const urlShortener = {
   },
 };
 export const labs = [urlShortener];
+
+// Exercises on the roadmap. They appear in the catalog as coming soon and have no workspace yet.
+export const plannedLabs = [
+  { title: 'Design a rate limiter', track: 'System design', difficulty: 'Medium', topics: ['Token bucket', 'Distributed counters'] },
+  { title: 'Design a news feed', track: 'System design', difficulty: 'Medium', topics: ['Fan-out', 'Ranking', 'Pagination'] },
+  { title: 'Design a chat service', track: 'System design', difficulty: 'Hard', topics: ['WebSockets', 'Presence', 'Message ordering'] },
+  { title: 'Design a parking lot', track: 'Low-level design', difficulty: 'Easy', topics: ['Object modelling', 'Strategy pattern'] },
+  { title: 'Design an LRU cache', track: 'Low-level design', difficulty: 'Medium', topics: ['Data structures', 'Generics'] },
+] as const;
 export type Lab = (typeof labs)[number];

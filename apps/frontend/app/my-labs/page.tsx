@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { labs } from '@dev-labs/shared/labs';
 import { clerkConfigured } from '../../auth-config';
 import { AuthSetup, SiteHeader } from '../site-header';
+import { LinkButton } from '../../components';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,7 +23,7 @@ export default async function MyLabs() {
       <p>No drafts yet. <Link href="/labs">Browse the catalog</Link> to start a lab.</p> :
       <div className="catalog-list">{drafts.map(draft => {
         const lab = labs.find(item => item.slug === draft.lab);
-        return lab && <article key={lab.slug}><div><h2>{lab.title}</h2><p>Last saved <time dateTime={draft.updated_at}>{new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(draft.updated_at))}</time></p></div><Link className="outline-button" href={`/labs/${lab.slug}`}>Resume lab</Link></article>;
+        return lab && <article key={lab.slug}><div><h2>{lab.title}</h2><p>Last saved <time dateTime={draft.updated_at}>{new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(draft.updated_at))}</time></p></div><LinkButton href={`/labs/${lab.slug}`}>Resume lab</LinkButton></article>;
       })}</div>}
   </main></>;
 }
