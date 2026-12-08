@@ -7,7 +7,7 @@ import { ArrowLeft, BookOpen, Check, ChevronDown, CircleAlert, Code2, Download, 
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 import ComponentPalette from './component-palette';
 import type { ArchitectureComponent } from './components';
-import type { Lab } from '../../../../shared/labs';
+import type { Lab } from '@dev-labs/shared/labs';
 import type { Draft, SavedDraft, Scene } from '../../../draft';
 
 const Diagram = dynamic(() => import('./canvas'), { ssr: false, loading: () => <p className="loading">Loading canvas…</p> });

@@ -1,7 +1,7 @@
 import { auth } from '@clerk/nextjs/server';
 import { clerkConfigured } from '../../../auth-config';
 import { notFound } from 'next/navigation';
-import { labs } from '../../../../shared/labs';
+import { labs } from '@dev-labs/shared/labs';
 import Workspace from './workspace';
 
 export default async function LabPage({ params }: { params: Promise<{ slug: string }> }) {

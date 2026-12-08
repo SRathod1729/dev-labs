@@ -6,19 +6,19 @@
     "node": ">=24"
   },
   "workspaces": [
-    "frontend",
-    "backend"
+    "apps/*",
+    "packages/*"
   ],
   "scripts": {
-    "db:generate": "prisma generate --schema backend/prisma/schema.prisma",
-    "db:deploy": "prisma migrate deploy --schema backend/prisma/schema.prisma",
-    "db:migrate": "prisma migrate dev --schema backend/prisma/schema.prisma",
+    "db:generate": "prisma generate --schema apps/backend/prisma/schema.prisma",
+    "db:deploy": "prisma migrate deploy --schema apps/backend/prisma/schema.prisma",
+    "db:migrate": "prisma migrate dev --schema apps/backend/prisma/schema.prisma",
     "predev": "npm run db:generate",
     "pretypecheck": "npm run db:generate",
-    "dev": "node --env-file-if-exists=.env node_modules/concurrently/dist/bin/index.js -k \"node --watch backend/server.ts\" \"next dev frontend --hostname 0.0.0.0\"",
-    "build": "npm run typecheck && node --env-file-if-exists=.env node_modules/next/dist/bin/next build frontend",
-    "typecheck": "tsc --noEmit -p frontend && tsc --noEmit -p backend",
-    "start": "node --env-file-if-exists=.env node_modules/concurrently/dist/bin/index.js -k \"node backend/server.ts\" \"next start frontend --hostname 0.0.0.0\""
+    "dev": "node --env-file-if-exists=.env node_modules/concurrently/dist/bin/index.js -k \"node --watch apps/backend/server.ts\" \"next dev apps/frontend --hostname 0.0.0.0\"",
+    "build": "npm run typecheck && node --env-file-if-exists=.env node_modules/next/dist/bin/next build apps/frontend",
+    "typecheck": "tsc --noEmit -p apps/frontend && tsc --noEmit -p apps/backend",
+    "start": "node --env-file-if-exists=.env node_modules/concurrently/dist/bin/index.js -k \"node apps/backend/server.ts\" \"next start apps/frontend --hostname 0.0.0.0\""
   },
   "devDependencies": {
     "@types/node": "^24.19.4",

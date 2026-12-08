@@ -10,6 +10,7 @@
     "@atlaskit/tokens": "^20.15.0",
     "@clerk/nextjs": "^7.12.2",
     "@codemirror/lang-javascript": "^6.2.5",
+    "@dev-labs/shared": "0.0.0",
     "@excalidraw/excalidraw": "^0.18.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

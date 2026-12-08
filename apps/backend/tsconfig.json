@@ -8,5 +8,5 @@
     "skipLibCheck": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["server.ts", "src/**/*.ts", "../shared/*.ts"]
+  "include": ["server.ts", "src/**/*.ts"]
 }

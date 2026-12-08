@@ -1,7 +1,7 @@
 import { auth } from '@clerk/nextjs/server';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { labs } from '../../../shared/labs';
+import { labs } from '@dev-labs/shared/labs';
 import { clerkConfigured } from '../../auth-config';
 import { AuthSetup, SiteHeader } from '../site-header';
 

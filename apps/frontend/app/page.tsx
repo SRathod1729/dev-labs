@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, CheckSquare, Code2, PencilRuler, Workflow } from 'lucide-react';
-import { urlShortener } from '../../shared/labs';
+import { urlShortener } from '@dev-labs/shared/labs';
 import { SiteHeader } from './site-header';
 
 export default function Home() {

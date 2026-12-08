@@ -2,14 +2,16 @@
 
 Dev Labs is a browser workspace for developer practice. The first System Design exercise asks learners to design a URL shortener, draw its architecture, and draft its TypeScript interfaces.
 
-- `frontend/` contains the Next.js home page, exercise brief, Excalidraw canvas, and CodeMirror editor.
-- `backend/` contains the Express API and PostgreSQL draft storage.
-- `shared/labs.ts` contains the exercise definition and starter snippets.
+- `apps/frontend/` contains the Next.js home page, exercise brief, Excalidraw canvas, and CodeMirror editor.
+- `apps/backend/` contains the Express API and PostgreSQL draft storage.
+- `packages/shared/labs.ts` contains the exercise definition and starter snippets.
+
+The root npm workspace links both apps to the private `@dev-labs/shared` package. Run the commands below from the repository root.
 
 ## Backend structure
 
 ```text
-backend/
+apps/backend/
   server.ts              Startup and HTTP listener
   prisma/schema.prisma   PostgreSQL data model
   prisma/migrations/     Versioned database changes
@@ -48,8 +50,8 @@ Run `npm run db:migrate -- --name describe_change` locally after changing the sc
 For a database already initialized by an older Dev Labs version, run the following once from the repository root. The SQL preserves draft rows and brings older table layouts up to date. The resolve command records that SQL as the Prisma baseline.
 
 ```sh
-npx prisma db execute --schema backend/prisma/schema.prisma --file backend/prisma/migrations/20261208000000_init_lab_drafts/migration.sql
-npx prisma migrate resolve --schema backend/prisma/schema.prisma --applied 20261208000000_init_lab_drafts
+npx prisma db execute --schema apps/backend/prisma/schema.prisma --file apps/backend/prisma/migrations/20261208000000_init_lab_drafts/migration.sql
+npx prisma migrate resolve --schema apps/backend/prisma/schema.prisma --applied 20261208000000_init_lab_drafts
 npm run db:deploy
 ```
 

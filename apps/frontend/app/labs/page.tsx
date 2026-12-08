@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { labs } from '../../../shared/labs';
+import { labs } from '@dev-labs/shared/labs';
 import { SiteHeader } from '../site-header';
 
 export default function Catalog() {

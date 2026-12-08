@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { Router } from 'express';
-import { labs } from '../../../shared/labs.ts';
+import { labs } from '@dev-labs/shared/labs';
 import type { SessionLocals } from '../middleware/session.ts';
 import type { DraftRepository } from './repository.ts';
 import { draftPayload } from './schema.ts';
