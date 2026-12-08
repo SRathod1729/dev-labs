@@ -180,9 +180,9 @@ button:disabled { cursor: default; opacity: .5; }
 .palette-list p { margin: 8px 5px; color: var(--muted); font-size: 12px; }
 .palette-component { width: 100%; display: flex; align-items: flex-start; gap: 7px; padding: 6px 5px; border: 0; border-radius: 5px; text-align: left; color: var(--ink); background: transparent; }
 .palette-component:hover, .palette-component:focus-visible { background: var(--blue-soft); }
-.component-preview { width: 17px; height: 13px; border: 1.5px solid; border-radius: 3px; flex: none; margin-top: 3px; }
-.preview-boundary { border-style: dashed; }
-.preview-actor { border-radius: 50%; }
+.component-logo { flex: none; object-fit: contain; margin-top: 2px; }
+.palette-logo-filter { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+.palette-logo-filter input { margin: 0; accent-color: var(--blue); }
 .palette-component strong, .palette-component small { display: block; }
 .palette-component strong { font-size: 12px; line-height: 1.3; }
 .palette-component small { font-size: 11px; line-height: 1.35; color: var(--muted); margin-top: 2px; }

@@ -31,6 +31,8 @@ Signed-in learners can use **My labs** to resume drafts across browsers. Guest d
 
 ## HLD components
 
-Open **Components** in the HLD toolbar. Search by name or alias, such as `Redis`, `Postgres`, or `Kafka`, or filter by category. Selecting a component inserts an editable Excalidraw node with a label. Connect nodes with Excalidraw arrows and use native undo as you work.
+Open **Components** in the HLD toolbar. Search by name or alias, such as `Redis`, `Postgres`, or `Kafka`, or filter by category. Selecting a component inserts a diagram symbol or technology logo with an editable label. Logos travel with the draft and its exports. Boundary components use dashed outlines. The **Technology logos only** filter shows branded choices such as PostgreSQL, MongoDB, and Redis. Connect nodes with Excalidraw arrows and use native undo as you work.
 
 The vendor-neutral catalog draws on [C4 abstractions](https://c4model.com/abstractions), the [AWS architecture icon categories](https://aws.amazon.com/architecture/icons/), and Microsoft’s [architecture styles](https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/) and [cloud design patterns](https://learn.microsoft.com/en-us/azure/architecture/patterns/).
+
+Technology marks come from [Simple Icons](https://simpleicons.org/) and generic symbols come from [Lucide](https://lucide.dev/). Brand marks identify the corresponding technologies.

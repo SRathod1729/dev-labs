@@ -1,6 +1,8 @@
+import { logoUrl, symbolUrl, technologies } from './component-icons';
+
 const groups = [
   {
-    name: 'Clients & external systems', color: '#244c83', fill: '#e9f1ff',
+    name: 'Clients & external systems', color: '#244c83',
     items: [
       ['User', 'A person interacting with the system.', 'actor person'],
       ['Web client', 'A browser or single-page application.', 'browser frontend'],
@@ -12,7 +14,7 @@ const groups = [
     ],
   },
   {
-    name: 'Edge & networking', color: '#175966', fill: '#e2f2f5',
+    name: 'Edge & networking', color: '#175966',
     items: [
       ['DNS', 'Resolves host names to network endpoints.', 'domain name resolution'],
       ['CDN', 'Serves cached content close to users.', 'content delivery network edge'],
@@ -27,7 +29,7 @@ const groups = [
     ],
   },
   {
-    name: 'Compute & services', color: '#413786', fill: '#efedff',
+    name: 'Compute & services', color: '#413786',
     items: [
       ['Application service', 'A deployable unit that handles business logic.', 'app server microservice backend'],
       ['Web server', 'Serves web pages and static assets.', 'http server'],
@@ -44,7 +46,7 @@ const groups = [
     ],
   },
   {
-    name: 'Data & storage', color: '#166044', fill: '#e4f4eb',
+    name: 'Data & storage', color: '#166044',
     items: [
       ['Relational database', 'Stores structured data with relational queries and transactions.', 'sql postgres mysql rdbms'],
       ['Document database', 'Stores records as flexible documents.', 'nosql mongodb'],
@@ -65,7 +67,7 @@ const groups = [
     ],
   },
   {
-    name: 'Messaging & data flow', color: '#805219', fill: '#fff3da',
+    name: 'Messaging & data flow', color: '#805219',
     items: [
       ['Message queue', 'Buffers work for asynchronous consumers.', 'mq sqs task queue'],
       ['Pub/sub topic', 'Distributes events to independent subscribers.', 'fanout notification topic'],
@@ -79,7 +81,7 @@ const groups = [
     ],
   },
   {
-    name: 'Security & operations', color: '#795041', fill: '#faeee9',
+    name: 'Security & operations', color: '#795041',
     items: [
       ['Identity provider', 'Authenticates users and issues credentials or tokens.', 'idp auth oauth oidc sso'],
       ['Authorization service', 'Decides if a caller can perform an action.', 'iam rbac permissions policy'],
@@ -94,7 +96,7 @@ const groups = [
     ],
   },
   {
-    name: 'Boundaries & deployment', color: '#505d70', fill: '#f1f3f5',
+    name: 'Boundaries & deployment', color: '#505d70',
     items: [
       ['System boundary', 'Shows which elements belong to one system.', 'c4 scope context trust boundary'],
       ['Availability zone', 'Groups workloads within one failure domain.', 'az datacenter failover'],
@@ -105,13 +107,26 @@ const groups = [
   },
 ];
 
+export type ArchitectureComponent = {
+  name: string;
+  description: string;
+  keywords: string;
+  color: string;
+  boundary: boolean;
+  icon: string;
+  branded: boolean;
+};
+
 export const componentGroups = groups.map(group => ({
   name: group.name,
-  components: group.items.map(([name, description, keywords]) => ({
-    name, description, keywords, color: group.color, fill: group.fill,
-    boundary: group.name === 'Boundaries & deployment' || name === 'Private network',
-    actor: name === 'User',
-  })),
+  components: [
+    ...group.items.map(([name, description, keywords]): ArchitectureComponent => {
+      const boundary = group.name === 'Boundaries & deployment' || name === 'Private network';
+      return { name, description, keywords, color: group.color, boundary,
+        icon: symbolUrl(name, group.name, group.color, boundary), branded: false };
+    }),
+    ...technologies.filter(([, category]) => category === group.name).map(([brand, , name, description, keywords]): ArchitectureComponent => ({
+      name, description, keywords, color: group.color, boundary: false, icon: logoUrl(brand), branded: true,
+    })),
+  ],
 }));
-
-export type ArchitectureComponent = (typeof componentGroups)[number]['components'][number];

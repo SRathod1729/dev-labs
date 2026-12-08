@@ -1,7 +1,7 @@
 'use client';
 
 import { CaptureUpdateAction, convertToExcalidrawElements, Excalidraw, exportToBlob, serializeAsJSON, viewportCoordsToSceneCoords } from '@excalidraw/excalidraw';
-import type { ExcalidrawImperativeAPI, ExcalidrawProps } from '@excalidraw/excalidraw/types';
+import type { BinaryFileData, ExcalidrawImperativeAPI, ExcalidrawProps } from '@excalidraw/excalidraw/types';
 import { useRef } from 'react';
 import type { ArchitectureComponent } from './components';
 import type { Scene } from '../../../draft';
@@ -25,15 +25,29 @@ export async function exportDiagram(api: ExcalidrawImperativeAPI, format: 'png' 
   download(file, `${slug}.${format}`);
 }
 
-export function insertComponent(api: ExcalidrawImperativeAPI, component: ArchitectureComponent) {
+async function iconFile(component: ArchitectureComponent, id: BinaryFileData['id']): Promise<BinaryFileData> {
+  const image = new Image();
+  image.src = component.icon;
+  await image.decode();
+  const bitmap = document.createElement('canvas');
+  bitmap.width = bitmap.height = 144;
+  const context = bitmap.getContext('2d');
+  if (!context) throw new Error('Could not render this icon.');
+  context.drawImage(image, 0, 0, 144, 144);
+  return { id, dataURL: bitmap.toDataURL('image/png') as BinaryFileData['dataURL'], mimeType: 'image/png', created: Date.now() };
+}
+
+export async function insertComponent(api: ExcalidrawImperativeAPI, component: ArchitectureComponent) {
+  const iconId = ('devlabs-icon-v1-' + component.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')) as BinaryFileData['id'];
+  if (!component.boundary && !api.getFiles()[iconId]) api.addFiles([await iconFile(component, iconId)]);
   const state = api.getAppState();
   const center = viewportCoordsToSceneCoords({
     clientX: state.offsetLeft + state.width / 2,
     clientY: state.offsetTop + state.height / 2,
   }, state);
   const all = api.getSceneElementsIncludingDeleted();
-  const width = component.boundary ? 300 : Math.max(170, component.name.length * 9 + 24);
-  const height = component.boundary ? 170 : 72;
+  const width = component.boundary ? 300 : Math.max(128, component.name.length * 8 + 16);
+  const height = component.boundary ? 170 : 82;
   const horizontal = width + 28;
   const vertical = height + 28;
   const positions = [
@@ -45,7 +59,7 @@ export function insertComponent(api: ExcalidrawImperativeAPI, component: Archite
   const left = center.x - width / 2;
   const top = center.y - height / 2;
   const obstacles = all.filter(element => !element.isDeleted &&
-    (element.type === 'rectangle' || element.type === 'ellipse' || element.type === 'diamond') &&
+    (element.type === 'rectangle' || element.type === 'ellipse' || element.type === 'diamond' || element.type === 'image' || element.type === 'text') &&
     element.strokeStyle !== 'dashed');
   const [dx, dy] = positions.find(([dx, dy]) =>
     Math.abs(dx) <= roomX && Math.abs(dy) <= roomY && !obstacles.some(element =>
@@ -54,21 +68,29 @@ export function insertComponent(api: ExcalidrawImperativeAPI, component: Archite
     ),
   ) ?? [0, 0];
 
-  const [shape, label] = convertToExcalidrawElements([{
-    type: component.actor ? 'ellipse' : 'rectangle',
-    x: left + dx, y: top + dy, width, height,
-    strokeColor: component.color,
-    backgroundColor: component.boundary ? 'transparent' : component.fill,
-    fillStyle: 'solid',
-    strokeWidth: 2,
-    strokeStyle: component.boundary ? 'dashed' : 'solid',
-    roughness: 0,
-    label: { text: component.name, fontSize: 18, verticalAlign: component.boundary ? 'top' : 'middle' },
-  }]);
+  const x = left + dx;
+  const y = top + dy;
+  const groupIds = [crypto.randomUUID()];
+  const iconSize = 48;
+  const [shape, label] = component.boundary
+    ? convertToExcalidrawElements([{
+      type: 'rectangle', x, y, width, height,
+      strokeColor: component.color, backgroundColor: 'transparent', strokeWidth: 2,
+      strokeStyle: 'dashed', roughness: 0,
+      label: { text: component.name, fontSize: 18, verticalAlign: 'top' },
+    }])
+    : convertToExcalidrawElements([
+      { type: 'image', x: x + (width - iconSize) / 2, y, width: iconSize, height: iconSize,
+        fileId: iconId, status: 'saved', scale: [1, 1], groupIds },
+      { type: 'text', x, y: y + iconSize + 9, text: component.name, fontSize: 16,
+        strokeColor: '#253649', fontFamily: 3, groupIds },
+    ]);
+
+  const placedLabel = component.boundary ? label : { ...label, x: x + (width - label.width) / 2 };
   api.setActiveTool({ type: 'selection' });
   api.updateScene({
-    elements: [...all, shape, label],
-    appState: { selectedElementIds: { [shape.id]: true } },
+    elements: [...all, shape, placedLabel],
+    appState: { selectedElementIds: component.boundary ? { [shape.id]: true } : { [shape.id]: true, [label.id]: true } },
     captureUpdate: CaptureUpdateAction.IMMEDIATELY,
   });
 }

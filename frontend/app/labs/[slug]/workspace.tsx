@@ -100,10 +100,15 @@ export default function Workspace({ lab, signedIn }: { lab: Lab; signedIn: boole
 
   async function addComponent(component: ArchitectureComponent) {
     if (!diagramApi) return;
-    const { insertComponent } = await import('./canvas');
-    insertComponent(diagramApi, component);
-    setAnnouncement(`${component.name} added to the canvas.`);
-    if (window.matchMedia('(max-width: 850px)').matches) closePalette();
+    setExportError('');
+    try {
+      const { insertComponent } = await import('./canvas');
+      await insertComponent(diagramApi, component);
+      setAnnouncement(`${component.name} added to the canvas.`);
+      if (window.matchMedia('(max-width: 850px)').matches) closePalette();
+    } catch {
+      setExportError('Could not insert the component. Try again.');
+    }
   }
 
   async function exportWork(format: 'png' | 'excalidraw' | 'snippet') {

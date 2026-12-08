@@ -9,12 +9,13 @@ export default function ComponentPalette({ onClose, onInsert }: {
   onInsert: (component: ArchitectureComponent) => void;
 }) {
   const [search, setSearch] = useState('');
+  const [logosOnly, setLogosOnly] = useState(false);
   const [category, setCategory] = useState('');
   const terms = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const matching = componentGroups.filter(group => !category || group.name === category).map(group => ({
     ...group,
     components: group.components.filter(component =>
-      terms.every(term => `${component.name} ${component.description} ${component.keywords} ${group.name}`.toLowerCase().includes(term)),
+      (!logosOnly || component.branded) && terms.every(term => `${component.name} ${component.description} ${component.keywords} ${group.name}`.toLowerCase().includes(term)),
     ),
   })).filter(group => group.components.length > 0);
 
@@ -29,6 +30,7 @@ export default function ComponentPalette({ onClose, onInsert }: {
         <option value="">All categories</option>
         {componentGroups.map(group => <option key={group.name}>{group.name}</option>)}
       </select>
+      <label className="palette-logo-filter"><input type="checkbox" checked={logosOnly} onChange={event => setLogosOnly(event.target.checked)} /> Technology logos only</label>
     </div>
     <div className="palette-list">
       {!matching.length && <p role="status">No matching components.</p>}
@@ -36,8 +38,9 @@ export default function ComponentPalette({ onClose, onInsert }: {
         <h3>{group.name}</h3>
         {group.components.map(component => <button key={component.name} className="palette-component"
           onClick={() => onInsert(component)} aria-label={`Insert ${component.name}`}>
-          <span aria-hidden="true" className={`component-preview ${component.boundary ? 'preview-boundary' : ''} ${component.actor ? 'preview-actor' : ''}`}
-            style={{ backgroundColor: component.fill, borderColor: component.color }} />
+          {/* Data URLs are generated locally from the imported icon assets. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="component-logo" src={component.icon} width={22} height={22} alt="" />
           <span><strong>{component.name}</strong><small>{component.description}</small></span>
         </button>)}
       </section>)}
