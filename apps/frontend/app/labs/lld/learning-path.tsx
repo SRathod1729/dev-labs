@@ -1,11 +1,10 @@
 'use client';
 
-import { useAuth } from '@clerk/nextjs';
 import type { Difficulty as Level } from '@dev-labs/shared/labs';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { Difficulty, LinkButton } from '../../../components';
-import { StatusIcon, useProgress, type Status } from '../progress';
+import { StatusIcon, type Progress, type Status } from '../progress';
 
 export type Stage = {
   id: string;
@@ -15,18 +14,11 @@ export type Stage = {
 
 const two = (n: number) => String(n).padStart(2, '0');
 
-/** The learning path with Clerk's token for reading progress. */
-export function LearningPathWithAccount({ stages }: { stages: readonly Stage[] }) {
-  const { getToken } = useAuth();
-  return <LearningPath stages={stages} getToken={getToken} />;
-}
-
 /**
  * The LLD track as an ordered path of stages. Each lesson is a node on the stage's line,
  * and the first lesson not yet solved is marked as up next.
  */
-export function LearningPath({ stages, getToken }: { stages: readonly Stage[]; getToken?: () => Promise<string | null> }) {
-  const progress = useProgress(getToken);
+export function LearningPath({ stages, progress }: { stages: readonly Stage[]; progress: Progress | null }) {
   const statusOf = (slug: string): Status => progress?.[slug] ?? 'todo';
   const lessons = stages.flatMap(stage => stage.lessons);
   // Up next: the first lesson in path order that is not finished. LLD labs are never "solved"

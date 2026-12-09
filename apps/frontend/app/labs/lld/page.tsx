@@ -1,19 +1,19 @@
 import type { Metadata } from 'next';
 import { ArrowLeft } from 'lucide-react';
 import { getCatalog } from '@dev-labs/shared/content';
-import { clerkConfigured } from '../../../auth-config';
 import { Heading, LinkButton } from '../../../components';
 import { SiteHeader } from '../../site-header';
-import { LearningPath, LearningPathWithAccount, type Stage } from './learning-path';
+import { getProgress } from '../../server-api';
+import { LearningPath, type Stage } from './learning-path';
 
 export const metadata: Metadata = { title: 'Low-level design path' };
 
-export default function LldCatalog() {
+export default async function LldCatalog() {
   const { lldLabs, lldModules } = getCatalog();
   const stages: Stage[] = lldModules.map(({ id, title, lessons }) => ({
     id, title, lessons: lessons.map(({ slug, title, difficulty, intro }) => ({ slug, title, difficulty, intro })),
   }));
-  const Path = clerkConfigured() ? LearningPathWithAccount : LearningPath;
+  const progress = await getProgress();
   return <>
     <SiteHeader active="lld" />
     <main className="home learning-catalog lld-catalog">
@@ -25,7 +25,7 @@ export default function LldCatalog() {
           <p>Go from reading diagrams to machine-coding case studies, one stage at a time. Each lesson is modeled on the canvas and coded in the language you choose.</p>
         </div>
       </header>
-      <Path stages={stages} />
+      <LearningPath stages={stages} progress={progress} />
     </main>
   </>;
 }

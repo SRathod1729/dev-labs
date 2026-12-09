@@ -6,7 +6,7 @@ import { redirect } from 'next/navigation';
 import { clerkConfigured } from '../../auth-config';
 import { Difficulty, Heading, Lozenge } from '../../components';
 import { labSummaries } from '../my-labs/lab-summary';
-import { ResumeLab } from '../my-labs/saved-labs';
+import { loadSavedLabs, ResumeLab } from '../my-labs/saved-labs';
 import { AuthSetup, SiteHeader } from '../site-header';
 
 export const dynamic = 'force-dynamic';
@@ -14,8 +14,9 @@ export const dynamic = 'force-dynamic';
 export default async function Dashboard() {
   if (!clerkConfigured()) return <><SiteHeader /><main className="auth-page"><AuthSetup /></main></>;
   if (!(await auth()).userId) redirect('/sign-in');
-  const user = await currentUser();
   const { labs, lldLabs, plannedLabs, systemLabs } = getCatalog();
+  const summaries = labSummaries(labs);
+  const [user, drafts] = await Promise.all([currentUser(), loadSavedLabs(summaries)]);
   const rows = [
     ...systemLabs.map(lab => ({ title: lab.title, track: lab.track, difficulty: lab.difficulty, href: `/labs/${lab.slug}` as string | undefined })),
     ...plannedLabs.filter(lab => lab.track === 'System design').map(lab => ({ title: lab.title, track: lab.track, difficulty: lab.difficulty, href: undefined })),
@@ -31,7 +32,7 @@ export default async function Dashboard() {
         </div>
       </header>
 
-      <ResumeLab labs={labSummaries(labs)} firstLab={labs[0].slug} />
+      <ResumeLab labs={summaries} firstLab={labs[0].slug} drafts={drafts} />
 
       <section aria-labelledby="labs-heading">
         <div className="section-head">

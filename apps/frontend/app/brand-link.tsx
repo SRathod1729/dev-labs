@@ -12,8 +12,9 @@ export function LogoMark({ size = 24 }: { size?: number }) {
   </svg>;
 }
 
-export function BrandLink() {
-  return <Link className="brand" href="/" aria-label="Dev Labs home">
+/** The logo. Inside the app it leads to the dashboard; on public pages, to the landing page. */
+export function BrandLink({ href = '/' }: { href?: string }) {
+  return <Link className="brand" href={href} aria-label={href === '/' ? 'Dev Labs home' : 'Dev Labs dashboard'}>
     <LogoMark />
     <span>Dev Labs</span>
   </Link>;

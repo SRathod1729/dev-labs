@@ -1,8 +1,5 @@
-import { auth } from '@clerk/nextjs/server';
 import { getCatalog } from '@dev-labs/shared/content';
-import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { clerkConfigured } from '../auth-config';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { Difficulty, Heading, LinkButton, Lozenge } from '../components';
 import { RedirectPreview } from './redirect-preview';
@@ -16,13 +13,12 @@ const deliverables = [
 ];
 
 export default async function Home() {
-  if (clerkConfigured() && (await auth()).userId) redirect('/dashboard');
   const { systemLabs, lldLabs, lldModules, plannedLabs, findLab } = getCatalog();
   // The interactive example on this page is about the URL shortener.
   const urlShortener = findLab('url-shortener') ?? systemLabs[0];
   const labHref = `/labs/${urlShortener.slug}`;
   return <>
-    <SiteHeader />
+    <SiteHeader variant="top" />
     <main className="practice-home">
       <section className="practice-shell practice-intro" aria-labelledby="home-heading">
         <span className="ui-eyebrow">Design interview practice</span>

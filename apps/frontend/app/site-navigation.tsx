@@ -19,9 +19,9 @@ function RailLink({ href, page, active, count, children }: { href: string; page:
 }
 
 /** Signed-in navigation: a fixed left rail. Pages with a rail get left padding from `body:has(.app-rail)`. */
-function AppRail({ active, counts }: { active?: NavigationPage; counts: LabCounts }) {
+function AppRail({ active, counts, accountReady }: { active?: NavigationPage; counts: LabCounts; accountReady: boolean }) {
   return <aside className="app-rail">
-    <BrandLink />
+    <BrandLink href="/dashboard" />
     <nav aria-label="Main navigation">
       <RailLink href="/dashboard" page="dashboard" active={active}>Home</RailLink>
       <RailLink href="/labs" page="labs" active={active} count={counts.labs}>Problems</RailLink>
@@ -33,19 +33,23 @@ function AppRail({ active, counts }: { active?: NavigationPage; counts: LabCount
       <RailLink href="/labs/lld" page="lld" active={active} count={counts.lld}>Low-level design</RailLink>
     </nav>
     <div className="app-rail-footer">
-      <UserButton />
+      {/* The account menu needs Clerk in the browser; hold its place until it loads. */}
+      {accountReady ? <UserButton /> : <span className="avatar-placeholder" aria-hidden />}
       <ThemeToggle />
     </div>
   </aside>;
 }
 
-/** Signed-out navigation: a slim top bar. */
-function TopBar({ checkingSession }: { checkingSession: boolean }) {
+/** The slim top bar on public pages: sign in or sign up, or the way into the app when signed in. */
+function TopBar({ signedIn, accountReady }: { signedIn: boolean; accountReady: boolean }) {
   return <header className="top-bar">
     <BrandLink />
     <div className="top-bar-actions">
       <ThemeToggle />
-      {checkingSession ? <span role="status" className="top-bar-status">Checking session</span> : <>
+      {signedIn ? <>
+        <LinkButton appearance="primary" href="/dashboard">Dashboard</LinkButton>
+        {accountReady ? <UserButton /> : <span className="avatar-placeholder" aria-hidden />}
+      </> : <>
         <LinkButton appearance="subtle" href="/sign-in">Sign in</LinkButton>
         <LinkButton appearance="primary" href="/sign-up">Get started</LinkButton>
       </>}
@@ -53,16 +57,25 @@ function TopBar({ checkingSession }: { checkingSession: boolean }) {
   </header>;
 }
 
-export function SiteNavigation({ active, counts, signedIn = false, checkingSession = false }: {
+export function SiteNavigation({ active, counts, signedIn = false, accountReady = true, variant = 'rail' }: {
   active?: NavigationPage;
   counts: LabCounts;
   signedIn?: boolean;
-  checkingSession?: boolean;
+  accountReady?: boolean;
+  /** "top" keeps the public top bar even when signed in, as on the landing page. */
+  variant?: 'rail' | 'top';
 }) {
-  return signedIn ? <AppRail active={active} counts={counts} /> : <TopBar checkingSession={checkingSession} />;
+  return signedIn && variant === 'rail'
+    ? <AppRail active={active} counts={counts} accountReady={accountReady} />
+    : <TopBar signedIn={signedIn} accountReady={accountReady} />;
 }
 
-export function AccountNavigation({ active, counts }: { active?: NavigationPage; counts: LabCounts }) {
+/**
+ * Navigation for Clerk-enabled pages. The server already knows whether the user is signed in,
+ * so the rail or top bar shows at once; Clerk's browser state takes over once it loads
+ * (for example after signing out in another tab).
+ */
+export function AccountNavigation({ active, counts, signedIn, variant }: { active?: NavigationPage; counts: LabCounts; signedIn: boolean; variant?: 'rail' | 'top' }) {
   const { isLoaded, isSignedIn } = useAuth();
-  return <SiteNavigation active={active} counts={counts} signedIn={isSignedIn} checkingSession={!isLoaded} />;
+  return <SiteNavigation active={active} counts={counts} signedIn={isLoaded ? Boolean(isSignedIn) : signedIn} accountReady={isLoaded} variant={variant} />;
 }

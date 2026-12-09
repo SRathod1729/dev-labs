@@ -1,12 +1,11 @@
 'use client';
 
-import { useAuth } from '@clerk/nextjs';
 import type { Difficulty as Level, PlannedLab, Track } from '@dev-labs/shared/labs';
 import { Search } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { Button, Difficulty, Select, Tabs, TextField } from '../../components';
-import { StatusIcon, statusLabel, useProgress, type Status } from './progress';
+import { StatusIcon, statusLabel, type Progress, type Status } from './progress';
 
 export type ProblemRow = {
   slug: string;
@@ -25,19 +24,13 @@ const tracks = ['All', 'System design', 'Low-level design'] as const;
 const difficultyOptions = (['Easy', 'Medium', 'Hard'] as const).map(value => ({ value, label: value }));
 const statusOptions = (['todo', 'attempted', 'solved'] as const).map(value => ({ value, label: statusLabel[value] }));
 
-/** The problem list with Clerk's token for reading progress. */
-export function ProblemListWithAccount(props: { problems: readonly ProblemRow[]; planned: readonly PlannedLab[] }) {
-  const { getToken } = useAuth();
-  return <ProblemList {...props} getToken={getToken} />;
-}
-
 /** Every lab as a filterable list, grouped by LLD module when that track is selected. */
-export function ProblemList({ problems, planned, getToken }: {
+export function ProblemList({ problems, planned, progress }: {
   problems: readonly ProblemRow[];
   planned: readonly PlannedLab[];
-  getToken?: () => Promise<string | null>;
+  /** Read on the server; null when unavailable. */
+  progress: Progress | null;
 }) {
-  const progress = useProgress(getToken);
   const [track, setTrack] = useState(0);
   const [query, setQuery] = useState('');
   const [difficulty, setDifficulty] = useState<string | null>(null);

@@ -231,7 +231,7 @@ export default function Workspace({ lab }: { lab: Lab }) {
   const showWork = maximized !== 'brief';
   return <div className="workspace" ref={workspaceRef}>
     <header className="workspace-bar">
-      <BrandLink />
+      <BrandLink href="/dashboard" />
       <span className="bar-divider" aria-hidden />
       <nav className="workspace-breadcrumb" aria-label="Lab breadcrumb">
         <Link href={catalogHref} aria-label={catalogTitle} title={catalogTitle}><BookOpen size={16} aria-hidden /><span>{catalogTitle}</span></Link>
