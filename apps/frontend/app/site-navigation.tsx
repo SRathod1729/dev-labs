@@ -4,6 +4,7 @@ import { UserButton, useAuth } from '@clerk/nextjs';
 import Link from 'next/link';
 import { LinkButton } from '../components';
 import { BrandLink } from './brand-link';
+import { JumpTo, type JumpTarget } from './jump-to';
 import { ThemeToggle } from './theme-toggle';
 
 export type NavigationPage = 'dashboard' | 'labs' | 'system' | 'lld' | 'my-labs';
@@ -19,9 +20,10 @@ function RailLink({ href, page, active, count, children }: { href: string; page:
 }
 
 /** Signed-in navigation: a fixed left rail. Pages with a rail get left padding from `body:has(.app-rail)`. */
-function AppRail({ active, counts, accountReady }: { active?: NavigationPage; counts: LabCounts; accountReady: boolean }) {
+function AppRail({ active, counts, targets, accountReady }: { active?: NavigationPage; counts: LabCounts; targets: JumpTarget[]; accountReady: boolean }) {
   return <aside className="app-rail">
     <BrandLink href="/dashboard" />
+    <JumpTo targets={targets} />
     <nav aria-label="Main navigation">
       <RailLink href="/dashboard" page="dashboard" active={active}>Home</RailLink>
       <RailLink href="/labs" page="labs" active={active} count={counts.labs}>Problems</RailLink>
@@ -57,16 +59,17 @@ function TopBar({ signedIn, accountReady }: { signedIn: boolean; accountReady: b
   </header>;
 }
 
-export function SiteNavigation({ active, counts, signedIn = false, accountReady = true, variant = 'rail' }: {
+export function SiteNavigation({ active, counts, targets = [], signedIn = false, accountReady = true, variant = 'rail' }: {
   active?: NavigationPage;
   counts: LabCounts;
+  targets?: JumpTarget[];
   signedIn?: boolean;
   accountReady?: boolean;
   /** "top" keeps the public top bar even when signed in, as on the landing page. */
   variant?: 'rail' | 'top';
 }) {
   return signedIn && variant === 'rail'
-    ? <AppRail active={active} counts={counts} accountReady={accountReady} />
+    ? <AppRail active={active} counts={counts} targets={targets} accountReady={accountReady} />
     : <TopBar signedIn={signedIn} accountReady={accountReady} />;
 }
 
@@ -75,7 +78,7 @@ export function SiteNavigation({ active, counts, signedIn = false, accountReady 
  * so the rail or top bar shows at once; Clerk's browser state takes over once it loads
  * (for example after signing out in another tab).
  */
-export function AccountNavigation({ active, counts, signedIn, variant }: { active?: NavigationPage; counts: LabCounts; signedIn: boolean; variant?: 'rail' | 'top' }) {
+export function AccountNavigation({ active, counts, targets, signedIn, variant }: { active?: NavigationPage; counts: LabCounts; targets: JumpTarget[]; signedIn: boolean; variant?: 'rail' | 'top' }) {
   const { isLoaded, isSignedIn } = useAuth();
-  return <SiteNavigation active={active} counts={counts} signedIn={isLoaded ? Boolean(isSignedIn) : signedIn} accountReady={isLoaded} variant={variant} />;
+  return <SiteNavigation active={active} counts={counts} targets={targets} signedIn={isLoaded ? Boolean(isSignedIn) : signedIn} accountReady={isLoaded} variant={variant} />;
 }
