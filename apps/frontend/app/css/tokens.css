@@ -73,12 +73,68 @@
   --dl-color-logo-left: #0f766e;
   --dl-color-logo-right: #115e59;
 
+  /* Landing page: its own surfaces with the teal brand accent. Dark values are under dark mode. */
+  --dl-landing-bg: #f7f6f2;
+  --dl-landing-bg-raised: #fffefa;
+  --dl-landing-panel: #fffefa;
+  --dl-landing-panel-hover: #efede6;
+  --dl-landing-ink: #1d1c1a;
+  --dl-landing-ink-inverse: #fffefa;
+  --dl-landing-muted: #6b675f;
+  --dl-landing-subtle: #8a867d;
+  --dl-landing-line: #e3e0d6;
+  --dl-landing-line-strong: #cfcabd;
+  --dl-landing-accent: #0f766e;
+  --dl-landing-accent-soft: #e2f0ed;
+  --dl-landing-accent-2: #6d4fd8;
+  --dl-landing-glow: #14b8a633;
+  --dl-landing-glow-2: #8b5cf62e;
+  --dl-landing-glass: #fffefacc;
+  --dl-landing-success: #2f7d32;
+  --dl-landing-cta-muted: #a3a09a;
+  --dl-landing-map: #f3f5f1;
+  --dl-landing-map-grid: #e3e9e2;
+  --dl-landing-map-edge: #b7c3b9;
+  --dl-landing-map-node: #fffefa;
+  --dl-landing-map-node-active: #e2f0ed;
+  --dl-landing-code-keyword: #7c3aed;
+  --dl-landing-code-string: #2f7d32;
+  --dl-landing-code-function: #1d4ed8;
+
   /* Elevation */
   --dl-shadow-raised: 0 1px 2px #1d1c1a14;
   --dl-shadow-overlay: 0 12px 32px #1d1c1a29, 0 0 0 1px #1d1c1a14;
 }
 
 [data-color-mode="dark"] {
+  /* Landing page, dark */
+  --dl-landing-bg: #0b0b0a;
+  --dl-landing-bg-raised: #111110;
+  --dl-landing-panel: #151513;
+  --dl-landing-panel-hover: #1b1b18;
+  --dl-landing-ink: #f1efe9;
+  --dl-landing-ink-inverse: #0b0b0a;
+  --dl-landing-muted: #a3a09a;
+  --dl-landing-subtle: #6f6c66;
+  --dl-landing-line: #262522;
+  --dl-landing-line-strong: #34322e;
+  --dl-landing-accent: #2dd4bf;
+  --dl-landing-accent-soft: #2dd4bf1f;
+  --dl-landing-accent-2: #a78bfa;
+  --dl-landing-glow: #14b8a640;
+  --dl-landing-glow-2: #8b5cf638;
+  --dl-landing-glass: #15151399;
+  --dl-landing-success: #6fcf73;
+  --dl-landing-cta-muted: #55524c;
+  --dl-landing-map: #0f1311;
+  --dl-landing-map-grid: #1c241f;
+  --dl-landing-map-edge: #3c4a41;
+  --dl-landing-map-node: #1a201c;
+  --dl-landing-map-node-active: #14302c;
+  --dl-landing-code-keyword: #c792ea;
+  --dl-landing-code-string: #a5d6a7;
+  --dl-landing-code-function: #82aaff;
+
   --dl-color-canvas: #141412;
   --dl-color-surface: #1c1c19;
   --dl-color-surface-sunken: #10100e;

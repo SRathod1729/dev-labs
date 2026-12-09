@@ -130,15 +130,6 @@
         "Presence",
         "Message ordering"
       ]
-    },
-    {
-      "title": "Design an LRU cache",
-      "track": "Low-level design",
-      "difficulty": "Medium",
-      "topics": [
-        "Data structures",
-        "Generics"
-      ]
     }
   ]
 }
