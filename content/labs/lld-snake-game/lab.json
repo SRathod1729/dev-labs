@@ -1,0 +1,61 @@
+{
+  "title": "Design Snake",
+  "track": "Low-level design",
+  "difficulty": "Medium",
+  "topics": [
+    "Game state",
+    "Collision rules",
+    "Queues"
+  ],
+  "intro": "Build the rules engine for a Snake game without a graphical interface. Each move should tell the caller the score or whether the game ended.",
+  "requirements": [
+    "The snake starts at row 0, column 0. Use zero-based coordinates and accept U, D, L, and R moves.",
+    "Food appears in the supplied order. Eating food increases the score by one and keeps the tail in place for that move.",
+    "Moving outside the board or into the body ends the game. On an ordinary move, entering the square the tail just vacated is legal.",
+    "Once the game ends, all later moves return -1. The caller supplies only valid direction tokens."
+  ],
+  "scale": [],
+  "questions": [
+    "Which parts of move validation must happen before you mutate the board?",
+    "How would your model support a replay from recorded moves?"
+  ],
+  "review": [
+    "I defined the public interface and state.",
+    "I walked through the example and an edge case.",
+    "I can explain one design trade-off."
+  ],
+  "steps": [
+    "Implement a single head move on a 2 × 3 board.",
+    "Add food and distinguish scoring moves from ordinary moves.",
+    "Test a wall collision and a move into the vacating tail."
+  ],
+  "example": "On a 2 × 3 board with food at (0, 1), R → 1, D → 1, D → -1.",
+  "starter": {
+    "design.ts": "type Direction = \"U\" | \"D\" | \"L\" | \"R\";\ntype Cell = readonly [row: number, column: number];\ninterface SnakeGame {\n  move(direction: Direction): number;\n}\n\n// Implement the game state and move handling.\n"
+  },
+  "interview": {
+    "reference": "https://leetcode.com/problems/design-snake-game/",
+    "reports": [
+      {
+        "company": "Amazon",
+        "url": "https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Amazon/5.%20All.csv"
+      },
+      {
+        "company": "Atlassian",
+        "url": "https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Atlassian/5.%20All.csv"
+      },
+      {
+        "company": "Google",
+        "url": "https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Google/5.%20All.csv"
+      },
+      {
+        "company": "Microsoft",
+        "url": "https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Microsoft/5.%20All.csv"
+      },
+      {
+        "company": "Uber",
+        "url": "https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Uber/5.%20All.csv"
+      }
+    ]
+  }
+}

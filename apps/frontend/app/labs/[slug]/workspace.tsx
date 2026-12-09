@@ -269,7 +269,20 @@ export default function Workspace({ lab }: { lab: Lab }) {
               </div>
             </div>
             <p className="brief-intro">{lab.intro}</p>
+            {lab.steps && <section>
+              <Heading size="small" as="h3">Start here</Heading>
+              <ol>{lab.steps.map(step => <li key={step}>{step}</li>)}</ol>
+            </section>}
             <section><Heading size="small" as="h3">Requirements</Heading><ul>{lab.requirements.map(item => <li key={item}>{item}</li>)}</ul></section>
+            {lab.example && <section>
+              <Heading size="small" as="h3">Worked input example</Heading>
+              <p>{lab.example}</p>
+            </section>}
+            {lab.interview && <section>
+              <Heading size="small" as="h3">Community sources</Heading>
+              <p>This is a Dev Labs exercise adapted from <a href={lab.interview.reference}>the public problem</a>. Company tags come from community lists.</p>
+              <ul>{lab.interview.reports.map(report => <li key={report.company}><a href={report.url}>{report.company}</a></li>)}</ul>
+            </section>}
             {service && <section>
               <Heading size="small" as="h3">API your service must serve</Heading>
               <table className="service-spec"><tbody>{service.endpoints.map((endpoint, index) => <tr key={index}>

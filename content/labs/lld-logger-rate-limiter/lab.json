@@ -1,0 +1,55 @@
+{
+  "title": "Throttle duplicate log messages",
+  "track": "Low-level design",
+  "difficulty": "Easy",
+  "topics": [
+    "Rate limiting",
+    "Per-key state",
+    "Boundary tests"
+  ],
+  "intro": "A service repeats the same warning during an outage. Build a gate that lets the first warning through and suppresses repeats for ten seconds.",
+  "requirements": [
+    "Support shouldLog(timestamp, message). Calls arrive in nondecreasing whole-second order.",
+    "Allow a message if it has never been logged or if at least 10 seconds have passed since it was last allowed.",
+    "A suppressed call does not restart the window. Treat messages as exact, case-sensitive strings and track each independently."
+  ],
+  "scale": [],
+  "questions": [
+    "How could you bound memory if most messages occur only once?"
+  ],
+  "review": [
+    "I defined the public interface and state.",
+    "I walked through the example and an edge case.",
+    "I can explain one design trade-off."
+  ],
+  "steps": [
+    "Start with repeated calls for one message.",
+    "Add a second message to check that their windows are independent.",
+    "Test the exact ten-second boundary and discuss removing old state."
+  ],
+  "example": "shouldLog(1, \"slow\") → true, shouldLog(5, \"slow\") → false, shouldLog(5, \"busy\") → true, shouldLog(11, \"slow\") → true.",
+  "starter": {
+    "design.ts": "interface LogGate {\n  shouldLog(timestamp: number, message: string): boolean;\n}\n\n// Implement the gate and trace the ten-second boundary.\n"
+  },
+  "interview": {
+    "reference": "https://leetcode.com/problems/logger-rate-limiter/",
+    "reports": [
+      {
+        "company": "Amazon",
+        "url": "https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Amazon/5.%20All.csv"
+      },
+      {
+        "company": "Atlassian",
+        "url": "https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Atlassian/5.%20All.csv"
+      },
+      {
+        "company": "Google",
+        "url": "https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Google/5.%20All.csv"
+      },
+      {
+        "company": "Microsoft",
+        "url": "https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Microsoft/5.%20All.csv"
+      }
+    ]
+  }
+}

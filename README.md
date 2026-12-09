@@ -149,3 +149,7 @@ The vendor-neutral catalog draws on C4 abstractions, the AWS architecture icon c
 | `RUNNER_DOCKER_RUNTIME` | none | Container runtime for runs, e.g. `runsc` for gVisor |
 | `DOCKER_BIN` | `docker` | Docker CLI path; on Windows the runner also checks Docker Desktop's install folder |
 | `DEV_LABS_CONTENT` | nearest `content/` | Content folder to load |
+
+### Company-tagged LLD practice
+
+The Problems catalog filters by company. Tags are based on the public [LeetCode company-wise community collection](https://github.com/liquidslr/leetcode-company-wise-problems). Adapted exercises link to their public problem and the company lists that include it. The tags describe community reports. Classic case studies draw on [Awesome Low-Level Design](https://github.com/ashishps1/awesome-low-level-design).

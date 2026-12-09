@@ -1,0 +1,61 @@
+{
+  "title": "Build an LRU cache",
+  "track": "Low-level design",
+  "difficulty": "Medium",
+  "topics": [
+    "Cache eviction",
+    "Interfaces",
+    "Complexity"
+  ],
+  "intro": "An image editor keeps recent previews in memory. Build the cache that decides which preview to discard when space runs out.",
+  "requirements": [
+    "Set a positive capacity at creation. Support get(key) and put(key, value).",
+    "A successful read and every write make the key most recently used. A miss returns undefined and leaves recency alone.",
+    "Updating an existing key changes its value without increasing the number of entries. Adding a new key to a full cache evicts exactly one least recently used entry.",
+    "Target constant-time reads and writes on average."
+  ],
+  "scale": [],
+  "questions": [
+    "Which state must change together when a key is evicted?",
+    "How would you measure that an implementation meets the complexity target?"
+  ],
+  "review": [
+    "I defined the public interface and state.",
+    "I walked through the example and an edge case.",
+    "I can explain one design trade-off."
+  ],
+  "steps": [
+    "Start with capacity two and trace the example by hand.",
+    "Implement reads and writes for a cache that is below capacity.",
+    "Add eviction and test updating an existing key when full."
+  ],
+  "example": "Capacity 2: put(A, 1), put(B, 2), get(A) → 1, put(C, 3), get(B) → undefined.",
+  "starter": {
+    "design.ts": "interface PreviewCache<K, V> {\n  get(key: K): V | undefined;\n  put(key: K, value: V): void;\n}\n\n// Implement the cache and trace eviction at capacity two.\n"
+  },
+  "interview": {
+    "reference": "https://leetcode.com/problems/lru-cache/",
+    "reports": [
+      {
+        "company": "Amazon",
+        "url": "https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Amazon/5.%20All.csv"
+      },
+      {
+        "company": "Atlassian",
+        "url": "https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Atlassian/5.%20All.csv"
+      },
+      {
+        "company": "Google",
+        "url": "https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Google/5.%20All.csv"
+      },
+      {
+        "company": "Microsoft",
+        "url": "https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Microsoft/5.%20All.csv"
+      },
+      {
+        "company": "Uber",
+        "url": "https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Uber/5.%20All.csv"
+      }
+    ]
+  }
+}

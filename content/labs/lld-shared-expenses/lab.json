@@ -21,5 +21,11 @@
   ],
   "starter": {
     "design.ts": "export interface Share { readonly memberId: string; readonly cents: number }\nexport interface Expense { readonly paidBy: string; readonly totalCents: number; readonly shares: readonly Share[] }\n\n// Implement the exercise and add an example call.\n"
-  }
+  },
+  "steps": [
+    "Start with one payer and an equal split.",
+    "Add exact shares and check that balances sum to zero.",
+    "Record a repayment and verify that it changes balances without deleting past expenses."
+  ],
+  "example": "A pays 900 cents for A, B, and C equally. B and C each owe 300 cents. After B repays A, only C still owes money."
 }

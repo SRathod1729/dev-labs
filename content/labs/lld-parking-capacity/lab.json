@@ -1,0 +1,55 @@
+{
+  "title": "Track parking capacity",
+  "track": "Low-level design",
+  "difficulty": "Easy",
+  "topics": [
+    "Capacity limits",
+    "State transitions",
+    "Validation"
+  ],
+  "intro": "A parking entrance display needs a small component that can admit cars against three independent capacity counters.",
+  "requirements": [
+    "Initialize nonnegative capacities for large, medium, and small spaces.",
+    "Adding a vehicle succeeds only when its exact category has a space available. A successful admission consumes one space of that category.",
+    "A rejected admission leaves all capacities unchanged. The exercise covers entry only."
+  ],
+  "scale": [],
+  "questions": [
+    "How would adding departures change your public API and invariants?"
+  ],
+  "review": [
+    "I defined the public interface and state.",
+    "I walked through the example and an edge case.",
+    "I can explain one design trade-off."
+  ],
+  "steps": [
+    "Handle admission to one vehicle category.",
+    "Add independent counters for the other categories.",
+    "Trace a full category while a different category still has space."
+  ],
+  "example": "Start with one large space, one medium space, and no small spaces. Admit large → true, large → false, medium → true, small → false.",
+  "starter": {
+    "design.ts": "type VehicleSize = \"large\" | \"medium\" | \"small\";\ninterface ParkingCapacity {\n  admit(size: VehicleSize): boolean;\n}\n\n// Implement the admission counter.\n"
+  },
+  "interview": {
+    "reference": "https://leetcode.com/problems/design-parking-system/",
+    "reports": [
+      {
+        "company": "Amazon",
+        "url": "https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Amazon/5.%20All.csv"
+      },
+      {
+        "company": "Google",
+        "url": "https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Google/5.%20All.csv"
+      },
+      {
+        "company": "Microsoft",
+        "url": "https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Microsoft/5.%20All.csv"
+      },
+      {
+        "company": "Uber",
+        "url": "https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Uber/5.%20All.csv"
+      }
+    ]
+  }
+}

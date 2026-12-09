@@ -21,5 +21,11 @@
   ],
   "starter": {
     "design.ts": "export interface SeatHold { readonly id: string; readonly screeningId: string; readonly seats: readonly string[]; readonly expiresAt: Date }\n\n// Implement the exercise and add an example call.\n"
-  }
+  },
+  "steps": [
+    "Model an available seat and trace a successful booking.",
+    "Add a temporary hold and a second buyer competing for the same seat.",
+    "Trace a payment that arrives after the hold expires."
+  ],
+  "example": "Buyer A holds A7 for two minutes. Buyer B tries A7 a minute later and is refused. After the hold expires, B can hold A7."
 }

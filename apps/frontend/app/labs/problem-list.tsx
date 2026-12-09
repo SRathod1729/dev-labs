@@ -16,6 +16,7 @@ export type ProblemRow = {
   track: Track;
   /** System design, or the LLD module the lab belongs to. */
   group: string;
+  companies: readonly string[];
   /** Service labs run as an HTTP service under load; program labs run as code. */
   kind: 'service' | 'program';
 };
@@ -40,6 +41,9 @@ export function ProblemList({ problems, planned, getToken }: {
   const [track, setTrack] = useState(0);
   const [query, setQuery] = useState('');
   const [difficulty, setDifficulty] = useState<string | null>(null);
+  const [company, setCompany] = useState<string | null>(null);
+  const companyOptions = [...new Set(problems.flatMap(problem => problem.companies))]
+    .sort().map(value => ({ value, label: value }));
   const [status, setStatus] = useState<string | null>(null);
   const statusOf = (slug: string): Status => progress?.[slug] ?? 'todo';
 
@@ -47,8 +51,9 @@ export function ProblemList({ problems, planned, getToken }: {
   const visible = problems.filter(problem =>
     (track === 0 || problem.track === tracks[track]) &&
     (!difficulty || problem.difficulty === difficulty) &&
+    (!company || problem.companies.includes(company)) &&
     (!status || statusOf(problem.slug) === status) &&
-    terms.every(term => `${problem.title} ${problem.topics.join(' ')} ${problem.group}`.toLowerCase().includes(term)));
+    terms.every(term => `${problem.title} ${problem.topics.join(' ')} ${problem.group} ${problem.companies.join(' ')}`.toLowerCase().includes(term)));
 
   // Group consecutive rows by group, so LLD shows its modules in order.
   const groups = useMemo(() => {
@@ -66,7 +71,7 @@ export function ProblemList({ problems, planned, getToken }: {
     if (value !== 'todo') counts[value]++;
   }
   const trackTabs = tracks.map(name => `${name} ${name === 'All' ? problems.length : problems.filter(problem => problem.track === name).length}`);
-  const filtered = Boolean(query || difficulty || status);
+  const filtered = Boolean(query || difficulty || status || company);
 
   return <>
     <dl className="problem-summary" aria-live="polite">
@@ -75,15 +80,19 @@ export function ProblemList({ problems, planned, getToken }: {
       <div><dt>Problems</dt><dd>{problems.length}</dd></div>
     </dl>
 
-    <Tabs id="problem-tracks" tabs={trackTabs} selected={track} onChange={setTrack}>
+    <Tabs id="problem-tracks" tabs={trackTabs} selected={track} onChange={index => { setTrack(index); if (index === 1) setCompany(null); }}>
       <div className="problem-filters" role="search" aria-label="Filter problems">
-        <TextField isCompact type="search" aria-label="Search problems" placeholder="Search by title, topic, or module"
+        <TextField isCompact type="search" aria-label="Search problems" placeholder="Search by title, topic, or company"
           value={query} onChange={event => setQuery(event.currentTarget.value)} elemBeforeInput={<Search size={16} aria-hidden />} />
         <Select isCompact aria-label="Difficulty" placeholder="Any difficulty" options={difficultyOptions} value={difficulty} onChange={setDifficulty} />
         <Select isCompact aria-label="Status" placeholder="Any status" options={statusOptions} value={status} onChange={setStatus} />
-        {filtered && <Button appearance="subtle" spacing="compact" onClick={() => { setQuery(''); setDifficulty(null); setStatus(null); }}>Clear</Button>}
+        {track !== 1 && companyOptions.length > 0 &&
+          <Select isCompact aria-label="Company" placeholder="Any company" options={companyOptions} value={company}
+            onChange={value => { setCompany(value); if (value) setTrack(2); }} />}
+        {filtered && <Button appearance="subtle" spacing="compact" onClick={() => { setQuery(''); setDifficulty(null); setStatus(null); setCompany(null); }}>Clear</Button>}
       </div>
 
+      {company && <p className="problem-topics">Company tags come from public community lists. Each exercise links to its sources.</p>}
       {visible.length === 0 ? <p className="empty-state">No problems match these filters.</p>
         : <table className="problem-table">
           <thead><tr>
@@ -106,6 +115,7 @@ export function ProblemList({ problems, planned, getToken }: {
                 <td>
                   <Link href={`/labs/${row.slug}`} className="problem-title">{row.title}</Link>
                   <span className="problem-topics">{row.topics.filter(topic => topic !== row.title).join(' · ')}</span>
+                  {row.companies.length > 0 && <span className="problem-topics">Community tags · {row.companies.join(' · ')}</span>}
                 </td>
                 <td><span className="problem-kind">{row.kind === 'service' ? 'HTTP service' : 'Design + code'}</span></td>
                 <td><Difficulty level={row.difficulty} /></td>

@@ -11,6 +11,7 @@ export default function Catalog() {
   const { systemLabs, lldModules, plannedLabs } = getCatalog();
   const row = (group: string) => (lab: (typeof systemLabs)[number]): ProblemRow => ({
     slug: lab.slug, title: lab.title, topics: lab.topics, difficulty: lab.difficulty, track: lab.track, group,
+    companies: lab.interview?.reports.map(({ company }) => company) ?? [],
     kind: lab.service ? 'service' : 'program',
   });
   const problems = [

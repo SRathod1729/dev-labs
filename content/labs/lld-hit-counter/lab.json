@@ -1,0 +1,55 @@
+{
+  "title": "Build a rolling hit counter",
+  "track": "Low-level design",
+  "difficulty": "Medium",
+  "topics": [
+    "Time windows",
+    "Event aggregation",
+    "Memory bounds"
+  ],
+  "intro": "A support dashboard needs the number of visits in the last five minutes. Build the in-memory counter behind that widget.",
+  "requirements": [
+    "Support hit(timestamp) and getHits(timestamp), using whole seconds. Calls arrive in nondecreasing timestamp order.",
+    "At time t, count hits in the inclusive range [t − 299, t]. Multiple hits in one second count separately.",
+    "Queries before any hits return 0. Old traffic should have bounded impact on memory."
+  ],
+  "scale": [],
+  "questions": [
+    "How would the design change if events could arrive out of order?"
+  ],
+  "review": [
+    "I defined the public interface and state.",
+    "I walked through the example and an edge case.",
+    "I can explain one design trade-off."
+  ],
+  "steps": [
+    "Trace which events are still visible at exactly 300 seconds old.",
+    "Handle a burst of hits in one second.",
+    "Compare memory use after a quiet hour and after a busy hour."
+  ],
+  "example": "hit(1), hit(1), hit(300), getHits(300) → 3, getHits(301) → 1.",
+  "starter": {
+    "design.ts": "interface HitCounter {\n  hit(timestamp: number): void;\n  getHits(timestamp: number): number;\n}\n\n// Implement counting and the edge of the time window.\n"
+  },
+  "interview": {
+    "reference": "https://leetcode.com/problems/design-hit-counter/",
+    "reports": [
+      {
+        "company": "Amazon",
+        "url": "https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Amazon/5.%20All.csv"
+      },
+      {
+        "company": "Google",
+        "url": "https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Google/5.%20All.csv"
+      },
+      {
+        "company": "Microsoft",
+        "url": "https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Microsoft/5.%20All.csv"
+      },
+      {
+        "company": "Uber",
+        "url": "https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Uber/5.%20All.csv"
+      }
+    ]
+  }
+}

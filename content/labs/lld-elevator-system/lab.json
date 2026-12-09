@@ -21,5 +21,11 @@
   ],
   "starter": {
     "design.ts": "export type Direction = \"up\" | \"down\";\nexport interface HallCall { readonly floor: number; readonly direction: Direction }\nexport interface CarState { readonly floor: number; readonly direction: Direction | \"idle\" }\n\n// Implement the exercise and add an example call.\n"
-  }
+  },
+  "steps": [
+    "Draw the state of one idle elevator and trace a single hall call.",
+    "Add a second call in the opposite direction and write down your scheduling rule.",
+    "Add a second elevator and compare which car your dispatcher chooses."
+  ],
+  "example": "Car A is at floor 2 moving up toward 6. Car B is idle at 8. A rider at 5 calls down. State which car takes the request and where it stops."
 }

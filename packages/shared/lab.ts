@@ -65,6 +65,11 @@ export interface ServiceSpec {
 export type Track = 'System design' | 'Low-level design';
 export type Difficulty = 'Easy' | 'Medium' | 'Hard';
 
+export interface InterviewReferences {
+  reference: string;
+  reports: readonly { company: string; url: string }[];
+}
+
 /** A lab as loaded from content/labs/<slug>/lab.json, with its starters built. */
 export interface Lab {
   slug: string;
@@ -78,6 +83,9 @@ export interface Lab {
   questions: readonly string[];
   review: readonly string[];
   service?: ServiceSpec;
+  steps?: readonly string[];
+  example?: string;
+  interview?: InterviewReferences;
   /** Starter files for each language the lab supports, in display order. Keys are draft keys. */
   starters: Partial<Record<LanguageId, Record<string, string>>>;
   /** The draft key of the file that runs first, per language. */

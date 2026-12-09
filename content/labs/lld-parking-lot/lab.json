@@ -21,5 +21,11 @@
   ],
   "starter": {
     "design.ts": "export type VehicleSize = \"compact\" | \"large\";\nexport interface ParkingTicket { readonly id: string; readonly spaceId: string; readonly enteredAt: Date }\n\n// Implement the exercise and add an example call.\n"
-  }
+  },
+  "steps": [
+    "Trace one car entering and leaving with a single available space.",
+    "Model compatible spaces and define the refusal behavior when capacity runs out.",
+    "Add fee calculation and verify that closing a ticket frees its space."
+  ],
+  "example": "One compact space is free. Car A parks and receives a ticket. Car B is refused until A exits. When A pays and exits, B can use the freed space."
 }

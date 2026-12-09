@@ -55,12 +55,20 @@ const serviceSpec = z.strictObject({
 const track = z.enum(['System design', 'Low-level design']);
 const difficulty = z.enum(['Easy', 'Medium', 'Hard']);
 
+const secureUrl = z.url().refine(url => url.startsWith('https://'), 'Use an HTTPS source URL.');
+
 const labFile = z.strictObject({
   title: z.string().min(1),
   track,
   difficulty,
   topics: z.array(z.string()),
   intro: z.string(),
+  steps: z.array(z.string().min(1)).min(1).optional(),
+  example: z.string().min(1).optional(),
+  interview: z.strictObject({
+    reference: secureUrl,
+    reports: z.array(z.strictObject({ company: z.string().min(1), url: secureUrl })).min(1),
+  }).optional(),
   requirements: z.array(z.string()),
   scale: z.array(z.string()),
   questions: z.array(z.string()),

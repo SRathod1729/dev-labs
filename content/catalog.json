@@ -96,6 +96,18 @@
         "lld-movie-ticket-booking",
         "lld-elevator-system"
       ]
+    },
+    {
+      "id": "interview-practice",
+      "title": "Interview practice",
+      "labs": [
+        "lld-lru-cache",
+        "lld-snake-game",
+        "lld-hit-counter",
+        "lld-logger-rate-limiter",
+        "lld-team-ranking",
+        "lld-parking-capacity"
+      ]
     }
   ],
   "planned": [

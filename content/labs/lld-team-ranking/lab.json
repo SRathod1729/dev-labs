@@ -1,0 +1,51 @@
+{
+  "title": "Rank teams from ballots",
+  "track": "Low-level design",
+  "difficulty": "Medium",
+  "topics": [
+    "Ranking",
+    "Tie-breakers",
+    "Separation of concerns"
+  ],
+  "intro": "A tournament app accepts ranked ballots. Build a ranking module that explains why one team appears above another.",
+  "requirements": [
+    "Each ballot lists every team exactly once. Each team is represented by one uppercase letter, and every ballot contains the same teams.",
+    "Compare first-place vote counts first, then second-place counts, and continue until the tie is broken.",
+    "If two teams tie at every position, sort them alphabetically. Return an empty ranking when there are no ballots."
+  ],
+  "scale": [],
+  "questions": [
+    "Which parts would you keep if the tournament changed its tie-break policy?"
+  ],
+  "review": [
+    "I defined the public interface and state.",
+    "I walked through the example and an edge case.",
+    "I can explain one design trade-off."
+  ],
+  "steps": [
+    "Tally a three-team example from two ballots.",
+    "Separate ballot counting from the ranking rule.",
+    "Test both a tie broken at a later position and a complete tie."
+  ],
+  "example": "Ballots [\"ABC\", \"BAC\"] → \"ABC\". A and B tie on first and second place, so A wins the alphabetical tie-break.",
+  "starter": {
+    "design.ts": "interface TeamRanker {\n  rank(ballots: readonly string[]): string;\n}\n\n// Implement tallying and tie resolution.\n"
+  },
+  "interview": {
+    "reference": "https://leetcode.com/problems/rank-teams-by-votes/",
+    "reports": [
+      {
+        "company": "Amazon",
+        "url": "https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Amazon/5.%20All.csv"
+      },
+      {
+        "company": "Atlassian",
+        "url": "https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Atlassian/5.%20All.csv"
+      },
+      {
+        "company": "Google",
+        "url": "https://github.com/liquidslr/leetcode-company-wise-problems/blob/main/Google/5.%20All.csv"
+      }
+    ]
+  }
+}

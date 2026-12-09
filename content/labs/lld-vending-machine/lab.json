@@ -21,5 +21,11 @@
   ],
   "starter": {
     "design.ts": "export interface VendItem { readonly slot: string; readonly priceCents: number }\nexport type VendAction = \"insert\" | \"select\" | \"cancel\";\n\n// Implement the exercise and add an example call.\n"
-  }
+  },
+  "steps": [
+    "Trace one successful purchase with exact payment.",
+    "Add a sold-out selection and an insufficient payment.",
+    "Try cancelling after inserting money and check that stock stays unchanged."
+  ],
+  "example": "A drink costs 125 cents. Insert 100 cents and select it. The machine should keep the credit and wait for 25 more cents or a cancellation."
 }
