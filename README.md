@@ -74,7 +74,6 @@ Labs are data. Adding or changing a lab means editing `content/`, not platform c
 content/
   catalog.json                    System design labs, LLD stages and their lessons, planned labs
   labs/<slug>/lab.json            One lab: brief, review checklist, and its starter or service spec
-  labs/<slug>/hidden-tests.json   Hidden tests for a service lab; read only by the runner
   starters/manifest.json          File name and comment style per language
   starters/service/*.tmpl         HTTP server template per language
   starters/program/*.tmpl         Program template per language
@@ -86,7 +85,7 @@ content/
 
 Every process checks the content against the schemas in `packages/shared/content.ts` when it starts. A broken file stops it with the file and field named, for example `content/labs/rate-limiter/lab.json is invalid: service.load.rps: expected number`. Restart `npm run dev` after editing content.
 
-To add a service lab: write `lab.json` and `hidden-tests.json` under `content/labs/<slug>/`, add the slug to `catalog.json`, restart, and run `npm run test:security`.
+To add a service lab: write `lab.json` under `content/labs/<slug>/`, add the slug to `catalog.json`, and provision fresh private fixtures outside the repository, restart, and run `npm run test:security`.
 
 ## Running code safely
 
@@ -100,7 +99,11 @@ Learner code is untrusted. Each layer below is required; see the runner security
 
 `npm run test:security` runs attack programs (infinite loops, memory and fork bombs, network access, writes to system files, output floods, path traversal) and the service-lab suite against Docker. All checks must pass after any runner change.
 
-In production, run the runner on its own host with no secrets and set `RUNNER_DOCKER_RUNTIME=runsc` to use gVisor.
+Code runs and results require a verified Clerk session, including during local development. Guest drafts are available in development without Clerk keys.
+
+For production, use Docker with isolated bridge support, configure both Clerk keys, and set `RUNNER_DOCKER_RUNTIME=runsc`. The runner checks that Docker has registered gVisor and refuses to start otherwise. Run the runner on a dedicated host with a private connection to the queue database. Use the queue database credentials only on services that need them.
+
+Put fresh grading fixtures outside the repository. Set `DEV_LABS_PRIVATE_TESTS` on the runner to a directory containing `<lab-slug>.json` files with a nonempty `tests` array using the sample request schema. Service submissions require a private fixture. Public sample runs remain available with a signed-in account. Replace previously published fixtures with fresh cases because they remain visible in Git history. Submissions suppress service logs, and hidden results expose the test name and pass status.
 
 ## Database migrations
 

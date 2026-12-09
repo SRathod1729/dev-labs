@@ -4,7 +4,7 @@ import { entryFile, fileName, labLanguages, starterFiles, type LanguageId } from
 import { runInSandbox, type RunResult } from './sandbox.ts';
 import { runService, type ServiceRunResult } from './service.ts';
 
-type ClaimedRun = { id: string; lab: string; language: string; mode: string; files: Record<string, string>; stdin: string };
+type ClaimedRun = { id: string; owner: string; lab: string; language: string; mode: string; files: Record<string, string>; stdin: string };
 
 /** Take the oldest queued run. SKIP LOCKED lets several runners share the table safely. */
 async function claim(db: PrismaClient) {
@@ -14,7 +14,7 @@ async function claim(db: PrismaClient) {
       SELECT id FROM code_runs WHERE status = 'queued'
       ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 1
     )
-    RETURNING id, lab, language, mode, files, stdin`;
+    RETURNING id, owner, lab, language, mode, files, stdin`;
   return rows[0];
 }
 
@@ -28,6 +28,7 @@ function finish(db: PrismaClient, id: string, result: RunResult | ServiceRunResu
 
 /** Map draft keys (`python/solution.py`) to file names and pick the entry file. */
 function prepare(run: ClaimedRun) {
+  if (!run.owner.startsWith('account:')) return null;
   const lab = getCatalog().findLab(run.lab);
   const language = run.language as LanguageId;
   if (!lab || !labLanguages(lab).includes(language)) return null;
@@ -42,13 +43,17 @@ async function execute(db: PrismaClient, run: ClaimedRun) {
   const prepared = prepare(run);
   let result: RunResult | ServiceRunResult;
   if (!prepared) {
-    result = { verdict: 'system_error', stdout: '', stderr: 'This lab is no longer available.', exitCode: null, durationMs: null, truncated: false };
+    result = { verdict: 'system_error', stdout: '', stderr: 'This run is no longer eligible for execution.', exitCode: null, durationMs: null, truncated: false };
   } else if (prepared.lab.service) {
     // Service labs: Run sends the sample requests; Submit adds hidden tests and the load test.
     const submit = run.mode === 'submit';
-    result = await runService({
+    const hidden = submit ? getHiddenTests(prepared.lab.slug) : [];
+    result = submit && !hidden.length ? {
+      verdict: 'system_error', stdout: '', stderr: 'Private grading is unavailable for this lab. Use Run for the public samples.',
+      exitCode: null, durationMs: null, truncated: false, report: null,
+    } : await runService({
       id: run.id, language: prepared.language, files: prepared.files, entry: prepared.entry, spec: prepared.lab.service,
-      hidden: submit ? getHiddenTests(prepared.lab.slug) : [], load: submit,
+      hidden, load: submit,
     });
   } else {
     result = await runInSandbox({ id: run.id, stdin: run.stdin, language: prepared.language, files: prepared.files, entry: prepared.entry });

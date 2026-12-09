@@ -59,6 +59,7 @@ type Load struct {
 }
 
 type Plan struct {
+	Host        string    `json:"host"`
 	Port        int       `json:"port"`
 	WaitSeconds int       `json:"waitSeconds"`
 	Requests    []Request `json:"requests"`
@@ -412,13 +413,21 @@ func main() {
 		fmt.Fprintln(os.Stderr, "probe: invalid plan:", err)
 		os.Exit(2)
 	}
-	base := "http://127.0.0.1:" + strconv.Itoa(plan.Port)
+	if plan.Host == "" {
+		plan.Host = "127.0.0.1"
+	}
+	if ip := net.ParseIP(plan.Host); ip == nil || ip.To4() == nil {
+		fmt.Fprintln(os.Stderr, "probe: invalid sandbox address")
+		os.Exit(2)
+	}
+	address := net.JoinHostPort(plan.Host, strconv.Itoa(plan.Port))
+	base := "http://" + address
 	report := Report{Results: []Result{}}
 
 	start := time.Now()
 	deadline := start.Add(time.Duration(plan.WaitSeconds) * time.Second)
 	for time.Now().Before(deadline) {
-		if conn, err := net.DialTimeout("tcp", "127.0.0.1:"+strconv.Itoa(plan.Port), 200*time.Millisecond); err == nil {
+		if conn, err := net.DialTimeout("tcp", address, 200*time.Millisecond); err == nil {
 			conn.Close()
 			report.Listening = true
 			break

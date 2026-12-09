@@ -20,6 +20,14 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function createRunRouter(runs: RunRepository) {
   const router = Router();
 
+  router.use(['/labs/:slug/runs', '/runs/:id'], (_req, res, next) => {
+    if (!res.locals.signedIn) {
+      res.status(401).json({ error: 'Sign in to run code.' });
+      return;
+    }
+    next();
+  });
+
   router.post<{ slug: string }, unknown, unknown, unknown, SessionLocals>('/labs/:slug/runs', async (req, res) => {
     const lab = getCatalog().findLab(req.params.slug);
     if (!lab) {

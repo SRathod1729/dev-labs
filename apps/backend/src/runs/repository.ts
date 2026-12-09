@@ -27,11 +27,24 @@ export function createRunRepository(db: PrismaClient) {
     },
 
     /** A run's result, only for its owner. */
-    find(owner: string, id: string) {
-      return db.codeRun.findFirst({
+    async find(owner: string, id: string) {
+      const run = await db.codeRun.findFirst({
         where: { id, owner },
         select: { id: true, mode: true, status: true, verdict: true, stdout: true, stderr: true, exitCode: true, durationMs: true, truncated: true, report: true },
       });
+      if (run?.mode !== 'submit') return run;
+      // Old submissions may predate runner-side redaction.
+      const report = run.report && typeof run.report === 'object' && !Array.isArray(run.report) ? run.report : null;
+      const results = report && Array.isArray(report.results) ? report.results.map(result => {
+        if (result && typeof result === 'object' && !Array.isArray(result) && result.hidden === true) {
+          return { name: result.name, method: '', path: '', hidden: true, status: 0, latencyMs: 0, ok: result.ok };
+        }
+        return result;
+      }) : [];
+      return {
+        ...run, stdout: '', stderr: run.verdict === 'system_error' ? 'The submission could not be graded. Use Run to check the public samples.' : '',
+        report: report && { ...report, results },
+      };
     },
   };
 }

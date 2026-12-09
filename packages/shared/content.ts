@@ -225,9 +225,10 @@ export function getCatalog(): Catalog {
 
 /** Hidden tests for a service lab. Runner only: these must never be sent to a browser. */
 export function getHiddenTests(slug: string): readonly ServiceRequest[] {
-  if (!/^[a-z0-9-]+$/.test(slug)) return [];
-  const root = contentRoot();
-  const file = `labs/${slug}/hidden-tests.json`;
+  const directory = process.env.DEV_LABS_PRIVATE_TESTS;
+  if (!directory || !/^[a-z0-9-]+$/.test(slug)) return [];
+  const root = path.resolve(directory);
+  const file = `${slug}.json`;
   return existsSync(path.join(root, file)) ? readJson(root, file, hiddenTestsFile).tests : [];
 }
 

@@ -16,7 +16,7 @@ Labs are data, not code. Add or change a lab by editing `content/`; platform cod
 
 - `content/catalog.json` lists the system design labs, the LLD modules and their labs (in order), and planned labs shown as coming soon.
 - `content/labs/<slug>/lab.json` is one lab. A program lab has `starter` (TypeScript files); a service lab has `service` (endpoints, sample requests, load mix, targets). Field reference: the schemas in `packages/shared/content.ts`.
-- `content/labs/<slug>/hidden-tests.json` holds a service lab's hidden tests. Only the runner reads it.
+- Private grading fixtures live outside the repository under `DEV_LABS_PRIVATE_TESTS/<slug>.json`, readable only by the runner.
 - `content/starters/` holds the starter templates and `manifest.json` (file name and comment style per language). Service templates repeat each `@each-route` block once per endpoint, so new labs get starters without writing any. Templates use only each language's standard library, since runs have no internet.
 - Content is checked against the schemas when a process starts; a bad file stops it with the file and field named. Restart `npm run dev` after editing content.
 - Never import `@dev-labs/shared/content` from a client component. Pass the data a client component needs as props from a server component.
@@ -25,20 +25,21 @@ Labs are data, not code. Add or change a lab by editing `content/`; platform cod
 
 Learner code is untrusted. Keep every layer when changing the run path:
 
-- The API (`apps/backend/src/runs`) requires a session, accepts only the language's starter file names (no other paths), caps sizes (100 KB per file, 200 KB total, 64 KB stdin), and rate-limits per owner (1 active run, 10 a minute) under an advisory lock.
+- The API (`apps/backend/src/runs`) requires a verified Clerk account, accepts only the language's starter file names (no other paths), caps sizes (100 KB per file, 200 KB total, 64 KB stdin), and rate-limits per owner (1 active run, 10 a minute) under an advisory lock.
 - Only `apps/runner` talks to Docker. Never give the API or frontend Docker access, and never pass host environment variables or secrets into a container.
+- Source and stdin are streamed into container tmpfs without host bind mounts. Disable Docker log storage and stop services that exceed the output cap.
 - Containers start from `dockerArgs` in `apps/runner/src/sandbox.ts`: no network, read-only root, tmpfs work space, memory/CPU/PID/file limits, user nobody, all capabilities dropped, no-new-privileges. Do not remove a flag; add new limits to `limits`.
 - Spawn `docker` with an argument array, never a shell string. Learner input must never become part of a command.
 - Show program output as text only; never render it as HTML.
 - After any change to the runner, run `npm run test:security` (needs Docker and the images: `npm run images -w apps/runner`, plus the base images it pulls). All checks must pass.
-- Production: run the runner on its own host with no secrets, and set `RUNNER_DOCKER_RUNTIME=runsc` (gVisor).
+- Production requires Clerk keys and a Docker daemon with gVisor registered as `runsc`. Run the runner on its own host.
 
 ### Service labs
 
-A lab with a `service` spec (`packages/shared/lab.ts`) is built as a running HTTP service, not a program. The runner starts it with the same hardening, then tests it with the probe (`apps/runner/probe`, a static Go binary) in a separate container that joins only the service's loopback network (`--network container:<service>`). Keep it that way: never run the probe inside the learner's container, where their code could read hidden tests or change results.
+A lab with a `service` spec (`packages/shared/lab.ts`) is built as a running HTTP service, not a program. The runner starts it with the same hardening, then tests it with the probe (`apps/runner/probe`, a static Go binary) in a separate container on an isolated network. Standard Docker uses the service's loopback namespace. gVisor uses a private internal bridge with no host gateway. Keep the containers separate: never run the probe inside the learner's container, where their code could read hidden tests or change results.
 
-- Sample requests, the load test, and targets live in the lab's `service` spec and are public. Hidden tests live only in `hidden-tests.json`, which only the runner reads; never put them in `lab.json`, which reaches the browser. Hidden results return only their name and verdict.
-- A new service lab needs `lab.json` and `hidden-tests.json`. If it needs a check the probe does not support yet (`ServiceRequest` in `packages/shared/lab.ts`), add it to the probe and the schema together. `npm run test:security` must still pass.
+- Sample requests, the load test, and targets live in the lab's `service` spec and are public. Hidden tests live only in the private fixture directory, which only the runner reads; never put them in `lab.json`, which reaches the browser. Hidden results return only their name and verdict. Submissions suppress learner-controlled output.
+- A new service lab needs a public `lab.json` and an externally provisioned private grading fixture. If it needs a check the probe does not support yet (`ServiceRequest` in `packages/shared/lab.ts`), add it to the probe and the schema together. `npm run test:security` must still pass.
 
 ## UI rules
 

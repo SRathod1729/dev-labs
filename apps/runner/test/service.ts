@@ -2,7 +2,7 @@
 // solutions are accepted under load, and broken or hostile services are contained.
 // Needs Docker and the images: `npm run images -w apps/runner`.
 import { spawnSync } from 'node:child_process';
-import { getCatalog, getHiddenTests } from '@dev-labs/shared/content';
+import { getCatalog } from '@dev-labs/shared/content';
 import { entryFile, fileName, labLanguages, starterFiles, type Lab, type LanguageId } from '@dev-labs/shared/labs';
 import { runService, type ServiceRunResult } from '../src/service.ts';
 
@@ -28,7 +28,10 @@ function starter(lab: Lab, language: LanguageId, edit: (source: string) => strin
 
 const runLab = (lab: Lab, language: LanguageId, files: Record<string, string>, submit = false) => runService({
   language, files, entry: fileName(entryFile(lab, language)), spec: lab.service!,
-  hidden: submit ? getHiddenTests(lab.slug) : [], load: submit,
+  hidden: submit && lab.slug === 'url-shortener'
+    ? [{ name: 'An expired link returns 410', method: 'GET', path: '/{c1}', time: 31536001, expect: { status: [410] } }]
+    : [],
+  load: submit,
 });
 
 function replaceOnce(source: string, find: string, replace: string) {
@@ -85,7 +88,7 @@ ThreadingHTTPServer(("0.0.0.0", int(os.environ["PORT"])), Handler).serve_forever
 `;
 const accepted = await runLab(urlShortener, 'python', { 'app.py': shortener }, true);
 report('url-shortener: correct solution is accepted under load', accepted.verdict === 'ok' && accepted.report?.load?.passed === true, accepted);
-report('url-shortener: hidden tests reveal only their names', accepted.report!.results.filter(r => r.hidden).every(r => !r.path && !r.body && !r.location), accepted);
+report('url-shortener: hidden tests reveal only their names', !accepted.stdout && !accepted.stderr && accepted.report!.results.some(r => r.hidden && !r.path && !r.body && !r.location && r.status === 0 && r.latencyMs === 0), accepted);
 const wrong = await runLab(urlShortener, 'python', { 'app.py': shortener.replace('> YEAR', '> YEAR * 2') }, true);
 report('url-shortener: a missed expiry check is a wrong answer', wrong.verdict === 'wrong_answer' && wrong.report!.results.some(r => r.name.startsWith('An expired link') && !r.ok), wrong);
 

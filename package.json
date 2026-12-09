@@ -18,12 +18,27 @@
     "dev": "node --env-file-if-exists=.env node_modules/concurrently/dist/bin/index.js -k \"node --watch apps/backend/server.ts\" \"node --watch apps/runner/server.ts\" \"next dev apps/frontend --hostname 0.0.0.0\"",
     "build": "npm run typecheck && node --env-file-if-exists=.env node_modules/next/dist/bin/next build apps/frontend",
     "typecheck": "tsc --noEmit -p apps/frontend && tsc --noEmit -p apps/backend && tsc --noEmit -p apps/runner",
-    "start": "node --env-file-if-exists=.env node_modules/concurrently/dist/bin/index.js -k \"node apps/backend/server.ts\" \"node apps/runner/server.ts\" \"next start apps/frontend --hostname 0.0.0.0\"",
+    "start": "node --env-file-if-exists=.env node_modules/concurrently/dist/bin/index.js -k \"node apps/backend/server.ts --production\" \"node apps/runner/server.ts --production\" \"next start apps/frontend --hostname 0.0.0.0\"",
     "test:security": "node --env-file-if-exists=.env apps/runner/test/security.ts && node --env-file-if-exists=.env apps/runner/test/service.ts"
   },
   "devDependencies": {
     "@types/node": "^24.19.4",
-    "typescript": "^5.9.3",
-    "concurrently": "^10.1.0"
+    "concurrently": "^10.1.0",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "dompurify": "3.5.1",
+    "lodash-es": "4.18.1",
+    "katex": "0.19.1",
+    "@excalidraw/excalidraw": {
+      "nanoid": "3.3.20"
+    },
+    "@excalidraw/mermaid-to-excalidraw": {
+      "nanoid": "5.1.16"
+    },
+    "@prisma/config": {
+      "effect": "3.22.6",
+      "deepmerge-ts": "8.0.2"
+    }
   }
 }

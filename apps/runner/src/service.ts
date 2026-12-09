@@ -1,9 +1,9 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { rm } from 'node:fs/promises';
+import { isIPv4 } from 'node:net';
 import type { LanguageId, ServiceRequest, ServiceSpec } from '@dev-labs/shared/labs';
 import { runtimes } from './languages.ts';
-import { acceptableFiles, Capture, docker, dockerArgs, hardening, kill, runEnv, stageFiles } from './sandbox.ts';
+import { acceptableFiles, Capture, docker, dockerArgs, encodeRunInput, hardening, kill, runEnv } from './sandbox.ts';
 
 export const serviceLimits = {
   /** Time for the service to compile and start listening. */
@@ -50,38 +50,55 @@ export type ServiceRunRequest = {
   load: boolean;
 };
 
+function dockerCommand(args: string[]) {
+  return spawnSync(docker, args, { encoding: 'utf8', windowsHide: true, timeout: 5000 });
+}
+
 function isRunning(name: string) {
-  const result = spawnSync(docker, ['inspect', '-f', '{{.State.Running}}', name], { encoding: 'utf8', windowsHide: true });
+  const result = spawnSync(docker, ['inspect', '-f', '{{.State.Running}}', name], { encoding: 'utf8', windowsHide: true, timeout: 2000 });
   return result.status === 0 && result.stdout.trim() === 'true';
 }
 
 /** Hidden tests report only their name and verdict, never what was sent or returned. */
 function redact(result: RequestResult): RequestResult {
   if (!result.hidden) return result;
-  return { name: result.name, method: '', path: '', hidden: true, status: result.status, latencyMs: result.latencyMs, ok: result.ok,
+  return { name: result.name, method: '', path: '', hidden: true, status: 0, latencyMs: 0, ok: result.ok,
     problem: result.ok ? undefined : 'This hidden test failed. Check the requirements it names.' };
 }
 
 /**
  * Start the learner's HTTP service in a sandbox and test it with the probe.
- * The service container has no network except its own loopback. The probe runs in a
- * separate container that joins only that loopback, so the two can talk while the
- * service still cannot reach anything else, and cannot see or alter the probe.
+ * Linux containers share a loopback namespace. gVisor sandboxes use a private
+ * internal bridge with no host gateway, since their loopback stacks are separate.
  */
 export async function runService(request: ServiceRunRequest): Promise<ServiceRunResult> {
   const fail = (stderr: string): ServiceRunResult => ({ verdict: 'system_error', stdout: '', stderr, exitCode: null, durationMs: null, truncated: false, report: null });
   if (!runtimes[request.language] || !acceptableFiles(request.files, request.entry)) return fail('This run has files the runner does not accept.');
 
-  const dir = await stageFiles(request.files);
   const id = request.id ?? randomUUID();
   const service = `dev-labs-svc-${id}`;
   const probe = `dev-labs-probe-${id}`;
+  const network = process.env.RUNNER_DOCKER_RUNTIME === 'runsc' ? `dev-labs-net-${id}` : undefined;
   const mark = `__DEVLABS_${randomBytes(12).toString('hex')}__`;
   try {
+    if (network) {
+      const created = dockerCommand(['network', 'create', '--driver', 'bridge', '--internal', '--ipv6=false',
+        '--opt', 'com.docker.network.bridge.gateway_mode_ipv4=isolated', '--label', 'dev-labs.service=1', network]);
+      if (created.status !== 0) return fail('Could not create the isolated service network.');
+    }
     const env = runEnv(request.language, request.entry, mark, serviceLimits.wallSeconds, { PORT: String(request.spec.port) });
-    const stdout = new Capture(() => {});
-    const stderr = new Capture(() => {});
-    const serviceProcess = spawn(docker, dockerArgs(service, runtimes[request.language].image, dir, env), { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+    let outputExceeded = false;
+    const stopForOutput = () => {
+      if (outputExceeded) return;
+      outputExceeded = true;
+      kill(probe);
+      kill(service);
+    };
+    const stdout = new Capture(stopForOutput);
+    const stderr = new Capture(stopForOutput);
+    const serviceProcess = spawn(docker, dockerArgs(service, runtimes[request.language].image, env, network), { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
+    serviceProcess.stdin.on('error', () => {});
+    serviceProcess.stdin.end(encodeRunInput(request.files));
     serviceProcess.stdout.on('data', chunk => stdout.push(chunk));
     serviceProcess.stderr.on('data', chunk => stderr.push(chunk));
     let serviceExited = false;
@@ -94,19 +111,26 @@ export async function runService(request: ServiceRunRequest): Promise<ServiceRun
     // The probe can only join the service's network once the container exists.
     const started = Date.now();
     // Allow as long as the service may take to listen: a busy Docker host can be slow to start containers.
-    while (!serviceExited && !isRunning(service) && Date.now() - started < serviceLimits.startSeconds * 1000) await new Promise(resolve => setTimeout(resolve, 150));
+    while (!outputExceeded && !serviceExited && !isRunning(service) && Date.now() - started < serviceLimits.startSeconds * 1000) await new Promise(resolve => setTimeout(resolve, 150));
 
     let probeOutput = '';
     let systemProblem = '';
-    if (!serviceExited && isRunning(service)) {
+    if (!outputExceeded && !serviceExited && isRunning(service)) {
+      const inspected = network && dockerCommand(['inspect', '-f', '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}', service]);
+      const host = inspected ? inspected.stdout?.trim() : '127.0.0.1';
+      if (!host || !isIPv4(host)) {
+        clearTimeout(wall);
+        return fail('Could not resolve the service sandbox address.');
+      }
       const plan = {
+        host,
         port: request.spec.port,
         waitSeconds: serviceLimits.startSeconds,
         requests: [...request.spec.samples, ...request.hidden.map(test => ({ ...test, hidden: true }))],
         load: request.load ? request.spec.load : null,
       };
       const probeCapture = new Capture(() => kill(probe), serviceLimits.probeOutputBytes);
-      const probeProcess = spawn(docker, ['run', '--rm', '-i', '--name', probe, ...hardening(`container:${service}`), probeImage],
+      const probeProcess = spawn(docker, ['run', '--rm', '-i', '--name', probe, ...hardening(network ?? `container:${service}`), probeImage],
         { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
       const probeErrors = new Capture(() => {}, 4096);
       probeProcess.stderr.on('data', chunk => probeErrors.push(chunk));
@@ -128,7 +152,11 @@ export async function runService(request: ServiceRunRequest): Promise<ServiceRun
 
     const pattern = new RegExp(`\\n?${mark} stage=(\\w+) exit=(\\d+)(?: ms=(\\d+))? oom=(\\d*)\\n?`);
     const marker = stderr.tail.match(pattern);
-    const logs = { stdout: stdout.text(), stderr: stderr.text().replace(pattern, ''), truncated: stdout.overflow || stderr.overflow };
+    const submission = request.hidden.length > 0;
+    const logs = { stdout: submission ? '' : stdout.text(), stderr: submission ? '' : stderr.text().replace(pattern, ''), truncated: stdout.overflow || stderr.overflow };
+    if (outputExceeded) return {
+      ...fail('The service exceeded its output limit.'), stdout: logs.stdout, truncated: true,
+    };
     if (marker?.[1] === 'compile') return { ...logs, verdict: 'compile_error', exitCode: null, durationMs: null, report: null };
 
     if (!probeOutput && marker?.[1] === 'run') {
@@ -138,6 +166,7 @@ export async function runService(request: ServiceRunRequest): Promise<ServiceRun
 
     let report: ServiceReport | null = null;
     try { report = probeOutput ? JSON.parse(probeOutput) : null; } catch { report = null; }
+    if (!report && submission) return fail('The submission could not be graded.');
     if (!report) return { ...logs, verdict: 'system_error', exitCode: null, durationMs: null, report: null,
       stderr: [logs.stderr, systemProblem ? `Runner: ${systemProblem}` : 'The service stopped before it could be tested.'].filter(Boolean).join('\n') };
 
@@ -159,8 +188,13 @@ export async function runService(request: ServiceRunRequest): Promise<ServiceRun
     const verdict: ServiceVerdict = results.some(result => !result.ok) ? 'wrong_answer' : load && !load.passed ? 'target_missed' : 'ok';
     return { ...logs, verdict, exitCode: null, durationMs: report.startupMs, report: { ...report, results, load: load || undefined } };
   } finally {
-    kill(probe);
-    kill(service);
-    await rm(dir, { recursive: true, force: true });
+    if (network) {
+      // Release endpoints before removing the bridge. The commands are bounded.
+      dockerCommand(['rm', '-f', probe, service]);
+      dockerCommand(['network', 'rm', network]);
+    } else {
+      kill(probe);
+      kill(service);
+    }
   }
 }

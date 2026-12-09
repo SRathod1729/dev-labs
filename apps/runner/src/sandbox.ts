@@ -1,8 +1,6 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { LanguageId } from '@dev-labs/shared/labs';
 import { runtimes } from './languages.ts';
@@ -61,7 +59,7 @@ export function dockerStatus() {
     : { ok: false as const, reason: result.error ? `"${docker}" was not found` : (result.stderr || 'the engine did not answer').trim().split('\n')[0] };
 }
 
-// Runs inside the container as PID 1. It copies the read-only code into the writable
+// Runs inside the container as PID 1. It decodes submitted files into the writable
 // tmpfs, compiles, runs with a time limit, and reports the outcome on stderr behind a
 // random marker. The marker is unset before learner code starts; a learner who still
 // finds it can only misreport their own run.
@@ -69,18 +67,31 @@ const script = `
 M="$DL_MARK"; unset DL_MARK
 oom() { sed -n 's/^oom_kill //p' /sys/fs/cgroup/memory.events 2>/dev/null || echo 0; }
 report() { printf '\\n%s %s oom=%s\\n' "$M" "$1" "$(oom)" >&2; }
-cp -R /code/. /work/ && cd /work || { report "stage=setup exit=1"; exit 0; }
+cd /work || { report "stage=setup exit=1"; exit 0; }
+# The host writes trusted file names and base64 data, followed by a blank separator.
+while IFS=' ' read -r filename data; do
+  [ -n "$filename" ] || break
+  printf '%s' "$data" | base64 -d > "$filename" || { report "stage=setup exit=1"; exit 0; }
+done
+base64 -d > /work/.dl-stdin || { report "stage=setup exit=1"; exit 0; }
 if [ -n "$DL_COMPILE" ]; then
   timeout -s KILL "$DL_COMPILE_SECONDS" sh -c "$DL_COMPILE" </dev/null >/work/.dl-compile 2>&1
   c=$?
   if [ "$c" -ne 0 ]; then head -c 65536 /work/.dl-compile >&2; report "stage=compile exit=$c"; exit 0; fi
 fi
 s=$(date +%s%N)
-timeout -s KILL "$DL_RUN_SECONDS" sh -c "$DL_RUN"
+timeout -s KILL "$DL_RUN_SECONDS" sh -c "$DL_RUN" </work/.dl-stdin
 r=$?
 e=$(date +%s%N)
 report "stage=run exit=$r ms=$(( (e - s) / 1000000 ))"
 `;
+
+export function hasGVisor() {
+  const result = spawnSync(docker, ['info', '--format', '{{if index .Runtimes "runsc"}}yes{{end}}'], {
+    encoding: 'utf8', windowsHide: true, timeout: 15_000,
+  });
+  return result.status === 0 && result.stdout.trim() === 'yes';
+}
 
 /**
  * Hardening shared by every container the runner starts. Each flag closes off one way for
@@ -91,6 +102,7 @@ export function hardening(network: string) {
   const runtime = process.env.RUNNER_DOCKER_RUNTIME; // e.g. "runsc" for gVisor in production
   return [
     '--label', 'dev-labs.run=1',
+    '--log-driver', 'none',
     ...(runtime ? ['--runtime', runtime] : []),
     '--network', network, // no internet: no downloads, attacks, or data leaving
     '--read-only', // system files cannot change
@@ -110,11 +122,10 @@ export function hardening(network: string) {
 
 const envArgs = (env: Record<string, string>) => Object.entries(env).flatMap(([key, value]) => ['-e', `${key}=${value}`]);
 
-/** `docker run` arguments for learner code: hardened, with the code mounted read-only. */
-export function dockerArgs(name: string, image: string, codeDir: string, env: Record<string, string>) {
+/** `docker run` arguments for learner code. Source is sent via stdin, with no bind mounts. */
+export function dockerArgs(name: string, image: string, env: Record<string, string>, network = 'none') {
   return [
-    'run', '--rm', '-i', '--name', name, ...hardening('none'),
-    '--mount', `type=bind,source=${codeDir},target=/code,readonly`,
+    'run', '--rm', '-i', '--name', name, ...hardening(network),
     '--workdir', '/work',
     ...envArgs(env),
     image, 'sh', '-c', script,
@@ -153,17 +164,10 @@ function kill(name: string) {
   spawn(docker, ['rm', '-f', name], { stdio: 'ignore' }).on('error', () => {});
 }
 
-/** Write the learner's files to a fresh folder the container mounts read-only. */
-export async function stageFiles(files: Record<string, string>) {
-  const dir = await mkdtemp(path.join(tmpdir(), 'dev-labs-run-'));
-  // Readable by the container's nobody user on Linux hosts; nothing in it is secret.
-  await chmod(dir, 0o755);
-  for (const [file, source] of Object.entries(files)) {
-    const target = path.join(dir, file);
-    if (path.dirname(target) !== dir) throw new Error('File escapes the run folder.');
-    await writeFile(target, source, { encoding: 'utf8', mode: 0o644 });
-  }
-  return dir;
+/** Frame source and program input for the container bootstrap. File names are allowlisted. */
+export function encodeRunInput(files: Record<string, string>, stdin = '') {
+  const lines = Object.entries(files).map(([name, source]) => `${name} ${Buffer.from(source).toString('base64')}`);
+  return `${lines.join('\n')}\n\n${Buffer.from(stdin).toString('base64')}`;
 }
 
 /** Container environment for a run. Only these values reach learner code; never host variables. */
@@ -193,7 +197,6 @@ export async function runInSandbox(request: RunRequest): Promise<RunResult> {
     return { verdict: 'system_error', stdout: '', stderr: 'This run has files the runner does not accept.', exitCode: null, durationMs: null, truncated: false };
   }
 
-  const dir = await stageFiles(request.files);
   const name = `dev-labs-run-${request.id ?? randomUUID()}`;
   const mark = `__DEVLABS_${randomBytes(12).toString('hex')}__`;
   try {
@@ -205,12 +208,12 @@ export async function runInSandbox(request: RunRequest): Promise<RunResult> {
     const stderr = new Capture(() => stop('output'));
 
     const code = await new Promise<number | null>(resolve => {
-      const child = spawn(docker, dockerArgs(name, runtime.image, dir, env), { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
+      const child = spawn(docker, dockerArgs(name, runtime.image, env), { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
       const wall = setTimeout(() => stop('wall'), limits.wallSeconds * 1000);
       child.stdout.on('data', chunk => stdout.push(chunk));
       child.stderr.on('data', chunk => stderr.push(chunk));
       child.stdin.on('error', () => {}); // the program may exit before reading all input
-      child.stdin.end(request.stdin);
+      child.stdin.end(encodeRunInput(request.files, request.stdin));
       child.on('error', () => { clearTimeout(wall); resolve(null); });
       child.on('close', exitCode => { clearTimeout(wall); resolve(exitCode); });
     });
@@ -241,7 +244,6 @@ export async function runInSandbox(request: RunRequest): Promise<RunResult> {
     return { ...result, verdict, exitCode, durationMs };
   } finally {
     kill(name);
-    await rm(dir, { recursive: true, force: true });
   }
 }
 
